@@ -7,7 +7,9 @@ prices, get a suggested price at a target margin, flag underpriced items. Web (N
 This file is the project's system prompt — it tells Claude Code (running in VS Code)
 how this project is structured, what framework to build with, and what the product is.
 Read [README.md](README.md) for local setup steps; this file is about *how we build*,
-not how to run `npm install`.
+not how to run `npm install`. See [ROADMAP.md](ROADMAP.md) for feature gaps already
+validated by the older Etsy-download versions of this product — check it before
+treating a costing feature as net-new.
 
 ## The WAT Framework
 
