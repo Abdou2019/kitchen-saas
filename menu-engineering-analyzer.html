@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Engineering Analyzer</title>
+<style>
+  :root {
+    --navy: #1f2937;
+    --navy-light: #374151;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --star: #16a34a;
+    --plowhorse: #f59e0b;
+    --puzzle: #2563eb;
+    --dog: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .app { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 {
+    font-size: 28px;
+    color: var(--navy);
+    margin: 0 0 6px;
+  }
+  header p { color: var(--muted); margin: 0; font-size: 15px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .card h2 .step {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 13px;
+    line-height: 24px;
+    margin-right: 8px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    background: white;
+    color: var(--navy);
+    font-size: 14px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--teal-dark); }
+  button.danger { color: var(--dog); }
+  button.small { padding: 5px 10px; font-size: 13px; }
+  input[type="file"] { display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  td input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 14px;
+  }
+  td input:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+  td.name-col input { min-width: 140px; }
+  td.num-col input { width: 90px; }
+  td.remove-col { width: 36px; text-align: center; }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px 10px;
+    font-size: 14px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    border-radius: 10px;
+    padding: 16px;
+    color: white;
+  }
+  .summary-card .count { font-size: 26px; font-weight: 700; }
+  .summary-card .label { font-size: 13px; opacity: 0.92; }
+  .summary-card .pct { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .sc-star { background: var(--star); }
+  .sc-plowhorse { background: var(--plowhorse); }
+  .sc-puzzle { background: var(--puzzle); }
+  .sc-dog { background: var(--dog); }
+
+  .chart-wrap { text-align: center; margin-bottom: 20px; overflow-x: auto; }
+  canvas { max-width: 100%; }
+
+  .legend { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+  }
+  .badge.Star { background: var(--star); }
+  .badge.Plowhorse { background: var(--plowhorse); }
+  .badge.Puzzle { background: var(--puzzle); }
+  .badge.Dog { background: var(--dog); }
+
+  .rec-cell { font-size: 13px; color: var(--navy-light); max-width: 280px; }
+
+  .overall-note {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  footer.hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+
+  .instructions-card summary {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    list-style: none;
+  }
+  .instructions-card summary::-webkit-details-marker { display: none; }
+  .instructions-card summary::before {
+    content: "▶";
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 12px;
+    color: var(--teal);
+    transition: transform 0.15s;
+  }
+  .instructions-card details[open] summary::before { transform: rotate(90deg); }
+  .instructions-card ol { margin: 14px 0 0; padding-left: 22px; font-size: 14px; color: var(--navy-light); }
+  .instructions-card li { margin-bottom: 9px; }
+  .instructions-card li b { color: var(--navy); }
+  .instructions-card .privacy-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--navy);
+  }
+
+  @media print {
+    button, .controls-row, .no-print, .instructions-card { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Menu Engineering Analyzer</h1>
+    <p>Find out which dishes are actually making you money — and which ones are quietly costing you.</p>
+  </header>
+
+  <div class="card instructions-card no-print">
+    <details open>
+      <summary>How to Use This Tool</summary>
+      <ol>
+        <li><b>No installation needed.</b> This file works completely offline — no account, no subscription, no software to install.</li>
+        <li><b>Enter your dishes below</b>: name, food cost, sale price, and units sold over any period you like (a week or a month — just stay consistent across all dishes). Or click <b>"Load Sample Data"</b> to see it in action first, or <b>"Import CSV"</b> if your menu is already in a spreadsheet.</li>
+        <li><b>Click "Analyze Menu."</b> Every dish is instantly classified as a Star, Plowhorse, Puzzle, or Dog, plotted on the quadrant chart, and given a plain-English recommendation.</li>
+        <li><b>Click "Save Session"</b> any time to download a small file so you can reopen and keep editing later — and <b>"Export CSV"</b> if you want the raw data in a spreadsheet.</li>
+        <li><b>Click "Print / Save as PDF"</b> for a clean summary you can share with staff or keep for your records.</li>
+      </ol>
+      <p class="privacy-note">
+        <b>Your data stays private.</b> Everything runs locally in your browser — nothing is uploaded or sent anywhere, and no internet connection is required after you've downloaded this file.
+      </p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">1</span>Enter your menu data</h2>
+    <p style="color: var(--muted); font-size: 14px; margin-top: -8px;">
+      Add every dish you want analyzed, along with its food cost, sale price, and units sold over any period
+      (a week, a month — just be consistent across all dishes).
+    </p>
+    <div class="controls-row no-print">
+      <button class="primary" id="analyzeBtn">Analyze Menu</button>
+      <button id="addRowBtn">+ Add Dish</button>
+      <button id="sampleBtn">Load Sample Data</button>
+      <button id="clearBtn" class="danger">Clear All</button>
+      <button id="exportCsvBtn">Export CSV</button>
+      <button id="importCsvBtn">Import CSV</button>
+      <button id="saveSessionBtn">Save Session</button>
+      <button id="loadSessionBtn">Load Session</button>
+      <input type="file" id="csvFileInput" accept=".csv">
+      <input type="file" id="sessionFileInput" accept=".json">
+    </div>
+    <table id="dishTable">
+      <thead>
+        <tr>
+          <th>Dish Name</th>
+          <th>Food Cost ($)</th>
+          <th>Sale Price ($)</th>
+          <th>Units Sold</th>
+          <th class="no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="dishTableBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      No dishes yet. Click "+ Add Dish" or "Load Sample Data" to get started.
+    </div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none;">
+    <h2><span class="step">2</span>Results</h2>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="overall-note" id="overallNote"></div>
+
+    <div class="chart-wrap">
+      <canvas id="quadrantChart" width="760" height="520"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--star);"></span>Star — high margin, high popularity</span>
+        <span><span class="dot" style="background:var(--plowhorse);"></span>Plowhorse — low margin, high popularity</span>
+        <span><span class="dot" style="background:var(--puzzle);"></span>Puzzle — high margin, low popularity</span>
+        <span><span class="dot" style="background:var(--dog);"></span>Dog — low margin, low popularity</span>
+      </div>
+    </div>
+
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Dish</th>
+          <th>Food Cost %</th>
+          <th>Contribution Margin</th>
+          <th>Popularity %</th>
+          <th>Classification</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTableBody"></tbody>
+    </table>
+
+    <div class="controls-row no-print" style="margin-top:16px;">
+      <button id="printBtn">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <footer class="hint no-print">
+    Works fully offline. Your data never leaves this file — nothing is uploaded anywhere.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var dishes = [];
+  var idCounter = 0;
+
+  var tableBody = document.getElementById("dishTableBody");
+  var emptyState = document.getElementById("emptyState");
+  var resultsCard = document.getElementById("resultsCard");
+
+  function newDish(name, cost, price, units) {
+    idCounter += 1;
+    return {
+      id: idCounter,
+      name: name || "",
+      cost: cost !== undefined ? cost : "",
+      price: price !== undefined ? price : "",
+      units: units !== undefined ? units : ""
+    };
+  }
+
+  function addDish(name, cost, price, units) {
+    dishes.push(newDish(name, cost, price, units));
+    renderTable();
+  }
+
+  function removeDish(id) {
+    dishes = dishes.filter(function (d) { return d.id !== id; });
+    renderTable();
+  }
+
+  function renderTable() {
+    tableBody.innerHTML = "";
+    emptyState.style.display = dishes.length === 0 ? "block" : "none";
+
+    dishes.forEach(function (dish) {
+      var tr = document.createElement("tr");
+
+      var tdName = document.createElement("td");
+      tdName.className = "name-col";
+      var nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.value = dish.name;
+      nameInput.placeholder = "e.g. Grilled Salmon";
+      nameInput.addEventListener("input", function () { dish.name = nameInput.value; });
+      tdName.appendChild(nameInput);
+
+      var tdCost = document.createElement("td");
+      tdCost.className = "num-col";
+      var costInput = document.createElement("input");
+      costInput.type = "number";
+      costInput.step = "0.01";
+      costInput.min = "0";
+      costInput.value = dish.cost;
+      costInput.addEventListener("input", function () { dish.cost = costInput.value; });
+      tdCost.appendChild(costInput);
+
+      var tdPrice = document.createElement("td");
+      tdPrice.className = "num-col";
+      var priceInput = document.createElement("input");
+      priceInput.type = "number";
+      priceInput.step = "0.01";
+      priceInput.min = "0";
+      priceInput.value = dish.price;
+      priceInput.addEventListener("input", function () { dish.price = priceInput.value; });
+      tdPrice.appendChild(priceInput);
+
+      var tdUnits = document.createElement("td");
+      tdUnits.className = "num-col";
+      var unitsInput = document.createElement("input");
+      unitsInput.type = "number";
+      unitsInput.step = "1";
+      unitsInput.min = "0";
+      unitsInput.value = dish.units;
+      unitsInput.addEventListener("input", function () { dish.units = unitsInput.value; });
+      tdUnits.appendChild(unitsInput);
+
+      var tdRemove = document.createElement("td");
+      tdRemove.className = "remove-col no-print";
+      var removeBtn = document.createElement("button");
+      removeBtn.className = "small danger";
+      removeBtn.textContent = "✕";
+      removeBtn.title = "Remove dish";
+      removeBtn.addEventListener("click", function () { removeDish(dish.id); });
+      tdRemove.appendChild(removeBtn);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdCost);
+      tr.appendChild(tdPrice);
+      tr.appendChild(tdUnits);
+      tr.appendChild(tdRemove);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  function loadSample() {
+    dishes = [];
+    var sample = [
+      ["Grilled Salmon", 6.50, 24.00, 140],
+      ["Classic Cheeseburger", 2.75, 13.00, 410],
+      ["Truffle Fries (side)", 1.20, 9.00, 95],
+      ["Chicken Caesar Salad", 3.10, 14.50, 260],
+      ["Ribeye Steak", 11.00, 38.00, 60],
+      ["Veggie Wrap", 1.80, 11.00, 70],
+      ["Fish and Chips", 4.20, 16.00, 300],
+      ["Mushroom Risotto", 2.40, 17.00, 45]
+    ];
+    sample.forEach(function (row) {
+      dishes.push(newDish(row[0], row[1], row[2], row[3]));
+    });
+    renderTable();
+    resultsCard.style.display = "none";
+  }
+
+  function clearAll() {
+    if (dishes.length && !confirm("Clear all dishes? This cannot be undone.")) return;
+    dishes = [];
+    renderTable();
+    resultsCard.style.display = "none";
+  }
+
+  // ---------- Analysis ----------
+
+  function num(v) {
+    var n = parseFloat(v);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function analyze() {
+    var valid = dishes.filter(function (d) {
+      return d.name.trim() !== "" && num(d.price) > 0;
+    });
+
+    if (valid.length === 0) {
+      alert("Add at least one dish with a name and a sale price greater than 0.");
+      return;
+    }
+
+    var totalUnits = 0;
+    var totalCMDollars = 0;
+
+    var computed = valid.map(function (d) {
+      var cost = num(d.cost);
+      var price = num(d.price);
+      var units = num(d.units);
+      var cm = price - cost;
+      totalUnits += units;
+      totalCMDollars += cm * units;
+      return {
+        name: d.name,
+        cost: cost,
+        price: price,
+        units: units,
+        cm: cm,
+        foodCostPct: price > 0 ? (cost / price) * 100 : 0
+      };
+    });
+
+    var n = computed.length;
+    var avgCM = totalUnits > 0 ? totalCMDollars / totalUnits : 0;
+    var popularityThreshold = 0.7 * (1 / n); // Kasavana & Smith standard: 70% of fair share
+
+    computed.forEach(function (d) {
+      d.popularityPct = totalUnits > 0 ? (d.units / totalUnits) * 100 : 0;
+      var highPopularity = (d.popularityPct / 100) >= popularityThreshold;
+      var highMargin = d.cm >= avgCM;
+      if (highMargin && highPopularity) d.classification = "Star";
+      else if (!highMargin && highPopularity) d.classification = "Plowhorse";
+      else if (highMargin && !highPopularity) d.classification = "Puzzle";
+      else d.classification = "Dog";
+      d.recommendation = recommendationFor(d.classification);
+    });
+
+    renderResults(computed, avgCM, popularityThreshold * 100, totalCMDollars);
+  }
+
+  function recommendationFor(classification) {
+    switch (classification) {
+      case "Star":
+        return "High performer. Keep it visible on the menu, protect recipe consistency and portion quality — this dish is doing the work.";
+      case "Plowhorse":
+        return "Popular but thin margin. Test a modest price increase (+$0.50 to +$1) or trim cost slightly (portion, garnish, sourcing) without changing what guests love about it.";
+      case "Puzzle":
+        return "Profitable but overlooked. Reposition it higher on the menu, add a description or photo, or train staff to suggest it — the margin is already there.";
+      case "Dog":
+        return "Weak on both counts. Consider removing it, or rework the recipe and price from scratch before keeping it on the menu.";
+      default:
+        return "";
+    }
+  }
+
+  function renderResults(computed, avgCM, popularityThresholdPct, totalCMDollars) {
+    resultsCard.style.display = "block";
+
+    var counts = { Star: 0, Plowhorse: 0, Puzzle: 0, Dog: 0 };
+    var cmByClass = { Star: 0, Plowhorse: 0, Puzzle: 0, Dog: 0 };
+    computed.forEach(function (d) {
+      counts[d.classification] += 1;
+      cmByClass[d.classification] += d.cm * d.units;
+    });
+    var total = computed.length;
+
+    var summaryGrid = document.getElementById("summaryGrid");
+    summaryGrid.innerHTML = "";
+    ["Star", "Plowhorse", "Puzzle", "Dog"].forEach(function (cls) {
+      var div = document.createElement("div");
+      div.className = "summary-card sc-" + cls.toLowerCase();
+      var pct = total > 0 ? Math.round((counts[cls] / total) * 100) : 0;
+      div.innerHTML =
+        '<div class="count">' + counts[cls] + '</div>' +
+        '<div class="label">' + cls + (counts[cls] === 1 ? "" : "s") + '</div>' +
+        '<div class="pct">' + pct + '% of menu</div>';
+      summaryGrid.appendChild(div);
+    });
+
+    var dogPct = total > 0 ? Math.round((counts.Dog / total) * 100) : 0;
+    var starPct = total > 0 ? Math.round((counts.Star / total) * 100) : 0;
+    var note = document.getElementById("overallNote");
+    var noteText = "Average contribution margin across your menu: $" + avgCM.toFixed(2) +
+      " per item sold. An item needs to sell at least " + popularityThresholdPct.toFixed(1) +
+      "% of your total units to count as \"high popularity.\" ";
+    if (dogPct >= 30) {
+      noteText += "Nearly a third or more of your menu is classified as Dogs — that's worth a serious look at trimming or overhauling before you invest anywhere else.";
+    } else if (starPct >= 40) {
+      noteText += "A strong share of your menu is Stars — focus energy on protecting those and fixing the Plowhorses next.";
+    } else {
+      noteText += "Focus first on the Plowhorses (fix the margin) and Puzzles (fix the visibility) — those are usually the fastest wins.";
+    }
+    note.textContent = noteText;
+
+    drawChart(computed, avgCM, popularityThresholdPct);
+
+    var tbody = document.getElementById("resultsTableBody");
+    tbody.innerHTML = "";
+    computed
+      .slice()
+      .sort(function (a, b) { return (b.cm * b.units) - (a.cm * a.units); })
+      .forEach(function (d) {
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + escapeHtml(d.name) + "</td>" +
+          "<td>" + d.foodCostPct.toFixed(1) + "%</td>" +
+          "<td>$" + d.cm.toFixed(2) + "</td>" +
+          "<td>" + d.popularityPct.toFixed(1) + "%</td>" +
+          '<td><span class="badge ' + d.classification + '">' + d.classification + "</span></td>" +
+          '<td class="rec-cell">' + d.recommendation + "</td>";
+        tbody.appendChild(tr);
+      });
+
+    resultsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement("div");
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  var colors = { Star: "#16a34a", Plowhorse: "#f59e0b", Puzzle: "#2563eb", Dog: "#dc2626" };
+
+  function drawChart(computed, avgCM, popularityThresholdPct) {
+    var canvas = document.getElementById("quadrantChart");
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var padL = 70, padR = 30, padT = 30, padB = 60;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    ctx.clearRect(0, 0, W, H);
+
+    var maxPop = Math.max.apply(null, computed.map(function (d) { return d.popularityPct; }).concat([popularityThresholdPct * 1.3]));
+    var minCM = Math.min.apply(null, computed.map(function (d) { return d.cm; }).concat([0]));
+    var maxCM = Math.max.apply(null, computed.map(function (d) { return d.cm; }).concat([avgCM * 1.3, 1]));
+    var cmRange = maxCM - minCM || 1;
+    var popRange = maxPop || 1;
+
+    function xPos(pop) { return padL + (pop / popRange) * plotW; }
+    function yPos(cm) { return padT + plotH - ((cm - minCM) / cmRange) * plotH; }
+
+    // background quadrant tint
+    var xThresh = xPos(popularityThresholdPct);
+    var yThresh = yPos(avgCM);
+    ctx.fillStyle = "rgba(22,163,74,0.06)";
+    ctx.fillRect(xThresh, padT, padL + plotW - xThresh, yThresh - padT);
+    ctx.fillStyle = "rgba(245,158,11,0.06)";
+    ctx.fillRect(xThresh, yThresh, padL + plotW - xThresh, padT + plotH - yThresh);
+    ctx.fillStyle = "rgba(37,99,235,0.06)";
+    ctx.fillRect(padL, padT, xThresh - padL, yThresh - padT);
+    ctx.fillStyle = "rgba(220,38,38,0.06)";
+    ctx.fillRect(padL, yThresh, xThresh - padL, padT + plotH - yThresh);
+
+    // axes
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // threshold lines
+    ctx.strokeStyle = "#94a3b8";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xThresh, padT); ctx.lineTo(xThresh, padT + plotH);
+    ctx.moveTo(padL, yThresh); ctx.lineTo(padL + plotW, yThresh);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // axis labels
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Popularity (% of total units sold)  →", padL + plotW / 2, H - 15);
+    ctx.save();
+    ctx.translate(18, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Contribution Margin ($)  →", 0, 0);
+    ctx.restore();
+
+    // quadrant labels
+    ctx.font = "bold 12px -apple-system, sans-serif";
+    ctx.fillStyle = "#16a34a"; ctx.textAlign = "right";
+    ctx.fillText("STARS", padL + plotW - 6, padT + 16);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillText("PLOWHORSES", padL + plotW - 6, padT + plotH - 8);
+    ctx.fillStyle = "#2563eb"; ctx.textAlign = "left";
+    ctx.fillText("PUZZLES", padL + 6, padT + 16);
+    ctx.fillStyle = "#dc2626";
+    ctx.fillText("DOGS", padL + 6, padT + plotH - 8);
+
+    // points
+    computed.forEach(function (d) {
+      var x = xPos(d.popularityPct);
+      var y = yPos(d.cm);
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = colors[d.classification];
+      ctx.globalAlpha = 0.9;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "11px -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      var label = d.name.length > 18 ? d.name.slice(0, 17) + "…" : d.name;
+      ctx.fillText(label, x + 10, y + 4);
+    });
+  }
+
+  // ---------- CSV import/export ----------
+
+  function exportCsv() {
+    var rows = [["Dish Name", "Food Cost", "Sale Price", "Units Sold"]];
+    dishes.forEach(function (d) { rows.push([d.name, d.cost, d.price, d.units]); });
+    var csv = rows.map(function (r) {
+      return r.map(function (cell) {
+        var s = String(cell);
+        if (s.indexOf(",") !== -1 || s.indexOf('"') !== -1) {
+          s = '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }).join(",");
+    }).join("\n");
+    downloadFile(csv, "menu-data.csv", "text/csv");
+  }
+
+  function parseCsvLine(line) {
+    var out = [];
+    var cur = "";
+    var inQuotes = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cur += ch; }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function importCsv(text) {
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (lines.length === 0) return;
+    var startIdx = 0;
+    var first = parseCsvLine(lines[0]).map(function (c) { return c.trim().toLowerCase(); });
+    if (first[0] && first[0].indexOf("dish") !== -1) startIdx = 1;
+    dishes = [];
+    for (var i = startIdx; i < lines.length; i++) {
+      var cols = parseCsvLine(lines[i]);
+      if (!cols[0]) continue;
+      dishes.push(newDish(cols[0], cols[1], cols[2], cols[3]));
+    }
+    renderTable();
+    resultsCard.style.display = "none";
+  }
+
+  function downloadFile(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function saveSession() {
+    var data = { savedAt: new Date().toISOString(), dishes: dishes.map(function (d) {
+      return { name: d.name, cost: d.cost, price: d.price, units: d.units };
+    }) };
+    downloadFile(JSON.stringify(data, null, 2), "menu-session.json", "application/json");
+  }
+
+  function loadSessionFromJson(text) {
+    try {
+      var data = JSON.parse(text);
+      if (!data.dishes || !Array.isArray(data.dishes)) throw new Error("bad format");
+      dishes = data.dishes.map(function (d) { return newDish(d.name, d.cost, d.price, d.units); });
+      renderTable();
+      resultsCard.style.display = "none";
+    } catch (e) {
+      alert("Could not read that session file. Make sure it's a JSON file exported from this tool.");
+    }
+  }
+
+  // ---------- Wire up events ----------
+
+  document.getElementById("analyzeBtn").addEventListener("click", analyze);
+  document.getElementById("addRowBtn").addEventListener("click", function () { addDish(); });
+  document.getElementById("sampleBtn").addEventListener("click", loadSample);
+  document.getElementById("clearBtn").addEventListener("click", clearAll);
+  document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+  document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+
+  var csvFileInput = document.getElementById("csvFileInput");
+  document.getElementById("importCsvBtn").addEventListener("click", function () { csvFileInput.click(); });
+  csvFileInput.addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (evt) { importCsv(evt.target.result); };
+    reader.readAsText(file);
+    csvFileInput.value = "";
+  });
+
+  var sessionFileInput = document.getElementById("sessionFileInput");
+  document.getElementById("saveSessionBtn").addEventListener("click", saveSession);
+  document.getElementById("loadSessionBtn").addEventListener("click", function () { sessionFileInput.click(); });
+  sessionFileInput.addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (evt) { loadSessionFromJson(evt.target.result); };
+    reader.readAsText(file);
+    sessionFileInput.value = "";
+  });
+
+  // start with a couple of blank rows
+  addDish(); addDish(); addDish();
+})();
+</script>
+</body>
+</html>
