@@ -19,14 +19,14 @@ function baseLabel(ingredient: Ingredient) {
 export function IngredientsListScreen({
   navigation,
 }: NativeStackScreenProps<IngredientsStackParamList, "IngredientsList">) {
-  const { bakery } = useSession();
+  const { kitchen } = useSession();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    if (!bakery) return;
-    setIngredients(await listIngredients(supabase, bakery.id));
-  }, [bakery?.id]);
+    if (!kitchen) return;
+    setIngredients(await listIngredients(supabase, kitchen.id));
+  }, [kitchen?.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,7 +50,7 @@ export function IngredientsListScreen({
     setRefreshing(false);
   }
 
-  if (!bakery) return null;
+  if (!kitchen) return null;
 
   return (
     <ScrollView
@@ -83,13 +83,13 @@ export function IngredientsListScreen({
                   <Text className="text-base font-semibold text-foreground">{ingredient.name}</Text>
                   {costPerBase !== null && (
                     <Text className="text-sm text-muted">
-                      {formatUnitCost(costPerBase, bakery.currency)}/{baseLabel(ingredient)}
+                      {formatUnitCost(costPerBase, kitchen.currency)}/{baseLabel(ingredient)}
                     </Text>
                   )}
                 </View>
                 <Text className="mt-1 text-sm text-muted">
                   {ingredient.packageSize} {ingredient.purchaseUnit} ·{" "}
-                  {formatMoney(ingredient.packageCost, bakery.currency)}
+                  {formatMoney(ingredient.packageCost, kitchen.currency)}
                   {ingredient.wastePercent > 0 ? ` · ${ingredient.wastePercent}% waste` : ""}
                 </Text>
               </Card>

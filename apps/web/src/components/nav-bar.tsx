@@ -8,12 +8,12 @@ const links = [
   { href: "/settings", label: "Settings" },
 ];
 
-export function NavBar({ bakeryName }: { bakeryName: string }) {
+export function NavBar({ kitchenName }: { kitchenName: string }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
         <div className="flex items-center gap-8">
-          <span className="text-base font-semibold text-foreground">{bakeryName}</span>
+          <span className="text-base font-semibold text-foreground">{kitchenName}</span>
           <nav className="flex items-center gap-5">
             {links.map((link) => (
               <Link

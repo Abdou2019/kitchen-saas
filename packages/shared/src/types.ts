@@ -2,7 +2,7 @@ export type Unit = "g" | "kg" | "ml" | "l" | "piece" | "cup" | "tbsp" | "tsp";
 
 export type UnitCategory = "weight" | "volume" | "count";
 
-export interface Bakery {
+export interface Kitchen {
   id: string;
   ownerId: string;
   name: string;
@@ -13,12 +13,12 @@ export interface Bakery {
 
 export interface Ingredient {
   id: string;
-  bakeryId: string;
+  kitchenId: string;
   name: string;
   purchaseUnit: Unit;
   /** Size of one purchased package, in purchaseUnit. */
   packageSize: number;
-  /** Cost of one purchased package, in the bakery's currency. */
+  /** Cost of one purchased package, in the kitchen's currency. */
   packageCost: number;
   /** Percentage of the package lost to trim/spoilage/waste (0-100). */
   wastePercent: number;
@@ -28,7 +28,7 @@ export interface Ingredient {
 
 export interface Recipe {
   id: string;
-  bakeryId: string;
+  kitchenId: string;
   name: string;
   category?: string;
   /** How many units this recipe produces, e.g. 12 cookies, 1 cake. */

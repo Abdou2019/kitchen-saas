@@ -18,7 +18,7 @@ import {
 
 const flour: Ingredient = {
   id: "ing-flour",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Flour",
   purchaseUnit: "kg",
   packageSize: 1,
@@ -28,7 +28,7 @@ const flour: Ingredient = {
 
 const butter: Ingredient = {
   id: "ing-butter",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Butter",
   purchaseUnit: "g",
   packageSize: 500,
@@ -38,7 +38,7 @@ const butter: Ingredient = {
 
 const eggs: Ingredient = {
   id: "ing-eggs",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Eggs",
   purchaseUnit: "piece",
   packageSize: 12,
@@ -157,7 +157,7 @@ describe("laborCost / margin / markup", () => {
 describe("recipeCostBreakdown", () => {
   const recipe: Recipe = {
     id: "recipe-1",
-    bakeryId: "bakery-1",
+    kitchenId: "kitchen-1",
     name: "Butter Cookies",
     yieldQuantity: 24,
     yieldUnit: "cookies",
@@ -196,7 +196,7 @@ describe("recipeCostBreakdown", () => {
 describe("scaleRecipe", () => {
   const recipe: Recipe = {
     id: "recipe-1",
-    bakeryId: "bakery-1",
+    kitchenId: "kitchen-1",
     name: "Butter Cookies",
     yieldQuantity: 24,
     yieldUnit: "cookies",

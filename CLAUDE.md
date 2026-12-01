@@ -1,8 +1,8 @@
 # Kitchen — Recipe Costing & Margins
 
-A multi-tenant SaaS for pastry/bakery businesses: cost out recipes from ingredient
-prices, get a suggested price at a target margin, flag underpriced items. Web (Next.js)
-+ mobile (Expo) share one costing engine and one Supabase backend.
+A multi-tenant SaaS for restaurant, hotel F&B, and chef-run kitchens: cost out dishes
+from ingredient prices, get a suggested price at a target margin, flag underpriced
+items. Web (Next.js) + mobile (Expo) share one costing engine and one Supabase backend.
 
 This file is the project's system prompt — it tells Claude Code (running in VS Code)
 how this project is structured, what framework to build with, and what the product is.
@@ -50,7 +50,7 @@ workflows/            WAT workflow files (see above)
 ## Domain rules the agent must not violate
 
 These encode real business logic from [`packages/shared/src/calculations.ts`](packages/shared/src/calculations.ts)
-and [`types.ts`](packages/shared/src/types.ts) — get them wrong and a bakery's pricing is wrong.
+and [`types.ts`](packages/shared/src/types.ts) — get them wrong and a kitchen's pricing is wrong.
 
 - **Units are categorized, not interchangeable.** Weight (`g`, `kg`), volume (`ml`, `l`,
   `tsp`, `tbsp`, `cup`), and count (`piece`) each normalize to one base unit (gram, ml,
@@ -63,12 +63,12 @@ and [`types.ts`](packages/shared/src/types.ts) — get them wrong and a bakery's
 - **Margin ≠ markup.** `targetMarginPercent` is profit as a percent of *price*
   (margin), not as a percent of *cost* (markup). The app must always compute and label
   these correctly and show both when relevant — this is the exact bug that makes
-  pricing tools untrustworthy to bakers who've been burned by markup/margin confusion
-  before.
+  pricing tools untrustworthy to chefs and F&B managers who've been burned by
+  markup/margin confusion before.
 - **Cost order is ingredients → + labor → + packaging → × (1 + overhead%) → ÷ yield.**
   Don't reorder this without updating `calculations.test.ts` alongside it.
-- **Every table is tenant-scoped by `bakeryId`, enforced by Supabase RLS.** Never write
-  a query that relies on the client to filter by bakery — RLS is the actual boundary.
+- **Every table is tenant-scoped by `kitchenId`, enforced by Supabase RLS.** Never write
+  a query that relies on the client to filter by kitchen — RLS is the actual boundary.
   Never weaken, disable, or bypass an RLS policy to "make something work" — fix the
   query or the policy deliberately, and call it out before applying the migration.
 

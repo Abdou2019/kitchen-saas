@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-foreground">Kitchen</h1>
-          <p className="mt-1 text-sm text-muted">Recipe costing & margins for bakeries</p>
+          <p className="mt-1 text-sm text-muted">Recipe costing & margins for restaurant, hotel, and chef kitchens</p>
         </div>
         {children}
         <p className="mt-6 text-center text-xs text-muted">

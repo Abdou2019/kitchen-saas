@@ -6,7 +6,7 @@ import { AppTabs } from "@/navigation/AppTabs";
 import { OnboardingScreen } from "@/screens/OnboardingScreen";
 
 export function RootNavigator() {
-  const { loading, user, bakery } = useSession();
+  const { loading, user, kitchen } = useSession();
 
   if (loading) {
     return (
@@ -18,7 +18,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer>
-      {!user ? <AuthNavigator /> : !bakery ? <OnboardingScreen /> : <AppTabs />}
+      {!user ? <AuthNavigator /> : !kitchen ? <OnboardingScreen /> : <AppTabs />}
     </NavigationContainer>
   );
 }

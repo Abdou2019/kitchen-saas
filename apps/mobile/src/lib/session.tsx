@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import type { Bakery } from "@kitchen/shared";
-import { getBakery } from "@kitchen/shared";
+import type { Kitchen } from "@kitchen/shared";
+import { getKitchen } from "@kitchen/shared";
 import { supabase } from "@/lib/supabase";
 
 interface SessionState {
   loading: boolean;
   user: User | null;
-  bakery: Bakery | null;
-  refreshBakery: () => Promise<void>;
+  kitchen: Kitchen | null;
+  refreshKitchen: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionState | null>(null);
@@ -16,11 +16,11 @@ const SessionContext = createContext<SessionState | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
-  const [bakery, setBakery] = useState<Bakery | null>(null);
+  const [kitchen, setKitchen] = useState<Kitchen | null>(null);
 
-  async function loadBakery() {
-    const bakeryRow = await getBakery(supabase);
-    setBakery(bakeryRow);
+  async function loadKitchen() {
+    const kitchenRow = await getKitchen(supabase);
+    setKitchen(kitchenRow);
   }
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      if (!newSession) setBakery(null);
+      if (!newSession) setKitchen(null);
     });
 
     return () => subscription.subscription.unsubscribe();
@@ -39,13 +39,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (session?.user) {
-      loadBakery();
+      loadKitchen();
     }
   }, [session?.user?.id]);
 
   return (
     <SessionContext.Provider
-      value={{ loading, user: session?.user ?? null, bakery, refreshBakery: loadBakery }}
+      value={{ loading, user: session?.user ?? null, kitchen, refreshKitchen: loadKitchen }}
     >
       {children}
     </SessionContext.Provider>

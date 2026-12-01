@@ -1,12 +1,12 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getBakery, type Bakery } from "@kitchen/shared";
+import { getKitchen, type Kitchen } from "@kitchen/shared";
 import type { User } from "@supabase/supabase-js";
 
 /**
  * Memoized per-request: layout.tsx and the page it wraps both call this,
- * but auth.getUser() and the bakery lookup only hit the network once.
+ * but auth.getUser() and the kitchen lookup only hit the network once.
  */
 export const getCurrentSession = cache(async () => {
   const supabase = await createClient();
@@ -14,10 +14,10 @@ export const getCurrentSession = cache(async () => {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { supabase, user: null, bakery: null };
+  if (!user) return { supabase, user: null, kitchen: null };
 
-  const bakery = await getBakery(supabase);
-  return { supabase, user, bakery };
+  const kitchen = await getKitchen(supabase);
+  return { supabase, user, kitchen };
 });
 
 export async function requireUser() {
@@ -26,13 +26,13 @@ export async function requireUser() {
   return { supabase, user };
 }
 
-export async function requireBakery(): Promise<{
+export async function requireKitchen(): Promise<{
   supabase: Awaited<ReturnType<typeof getCurrentSession>>["supabase"];
   user: User;
-  bakery: Bakery;
+  kitchen: Kitchen;
 }> {
-  const { supabase, user, bakery } = await getCurrentSession();
+  const { supabase, user, kitchen } = await getCurrentSession();
   if (!user) redirect("/login");
-  if (!bakery) redirect("/onboarding");
-  return { supabase, user, bakery };
+  if (!kitchen) redirect("/onboarding");
+  return { supabase, user, kitchen };
 }

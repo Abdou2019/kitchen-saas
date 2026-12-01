@@ -15,11 +15,11 @@ import { formatUnitCost } from "@/lib/utils";
 const UNITS: Unit[] = ["g", "kg", "ml", "l", "piece", "cup", "tbsp", "tsp"];
 
 export function IngredientForm({
-  bakeryId,
+  kitchenId,
   currency,
   ingredient,
 }: {
-  bakeryId: string;
+  kitchenId: string;
   currency: string;
   ingredient?: Ingredient;
 }) {
@@ -42,7 +42,7 @@ export function IngredientForm({
     try {
       return ingredientCostPerBaseUnit({
         id: "preview",
-        bakeryId,
+        kitchenId,
         name,
         purchaseUnit,
         packageSize: size,
@@ -63,7 +63,7 @@ export function IngredientForm({
     try {
       await saveIngredient(supabase, {
         id: ingredient?.id,
-        bakeryId,
+        kitchenId,
         name,
         purchaseUnit,
         packageSize: Number(packageSize),

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireBakery } from "@/lib/session";
+import { requireKitchen } from "@/lib/session";
 import { listIngredients, listRecipesWithLines } from "@kitchen/shared";
 import { recipeCostBreakdown } from "@kitchen/shared";
 import { Button } from "@/components/ui/button";
@@ -7,10 +7,10 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { formatMoney } from "@/lib/utils";
 
 export default async function RecipesPage() {
-  const { supabase, bakery } = await requireBakery();
+  const { supabase, kitchen } = await requireKitchen();
   const [ingredients, recipesWithLines] = await Promise.all([
-    listIngredients(supabase, bakery.id),
-    listRecipesWithLines(supabase, bakery.id),
+    listIngredients(supabase, kitchen.id),
+    listRecipesWithLines(supabase, kitchen.id),
   ]);
   const ingredientsById = Object.fromEntries(ingredients.map((i) => [i.id, i]));
 
@@ -49,10 +49,10 @@ export default async function RecipesPage() {
                   {breakdown ? (
                     <div className="mt-4 flex items-baseline justify-between">
                       <span className="text-sm text-muted">
-                        {formatMoney(breakdown.costPerPortion, bakery.currency)} cost
+                        {formatMoney(breakdown.costPerPortion, kitchen.currency)} cost
                       </span>
                       <span className="text-lg font-semibold text-foreground">
-                        {formatMoney(breakdown.suggestedPrice, bakery.currency)}
+                        {formatMoney(breakdown.suggestedPrice, kitchen.currency)}
                       </span>
                     </div>
                   ) : (

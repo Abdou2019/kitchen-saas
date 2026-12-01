@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { Bakery } from "@kitchen/shared";
-import { updateBakery } from "@kitchen/shared";
+import type { Kitchen } from "@kitchen/shared";
+import { updateKitchen } from "@kitchen/shared";
 import { createClient } from "@/lib/supabase/client";
 import { COMMON_CURRENCIES, OTHER_CURRENCIES } from "@/lib/currencies";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 
-export function SettingsForm({ bakery }: { bakery: Bakery }) {
+export function SettingsForm({ kitchen }: { kitchen: Kitchen }) {
   const router = useRouter();
-  const [name, setName] = useState(bakery.name);
-  const [currency, setCurrency] = useState(bakery.currency);
+  const [name, setName] = useState(kitchen.name);
+  const [currency, setCurrency] = useState(kitchen.currency);
   const [defaultOverheadPercent, setDefaultOverheadPercent] = useState(
-    bakery.defaultOverheadPercent.toString(),
+    kitchen.defaultOverheadPercent.toString(),
   );
   const [defaultLaborHourlyRate, setDefaultLaborHourlyRate] = useState(
-    bakery.defaultLaborHourlyRate.toString(),
+    kitchen.defaultLaborHourlyRate.toString(),
   );
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -34,8 +34,8 @@ export function SettingsForm({ bakery }: { bakery: Bakery }) {
 
     const supabase = createClient();
     try {
-      await updateBakery(supabase, {
-        ...bakery,
+      await updateKitchen(supabase, {
+        ...kitchen,
         name,
         currency,
         defaultOverheadPercent: Number(defaultOverheadPercent) || 0,
@@ -54,7 +54,7 @@ export function SettingsForm({ bakery }: { bakery: Bakery }) {
     <Card>
       <form onSubmit={handleSubmit} className="max-w-md space-y-4">
         <div>
-          <Label htmlFor="name">Bakery name</Label>
+          <Label htmlFor="name">Kitchen name</Label>
           <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>

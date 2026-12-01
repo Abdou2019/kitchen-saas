@@ -1,8 +1,8 @@
 # Kitchen — Recipe Costing & Margins
 
-A multi-tenant SaaS app for pastry/bakery businesses: track ingredient costs, cost out
-recipes automatically, and get a suggested price at your target profit margin. Web app
-+ mobile app, sharing one costing engine and one Supabase backend.
+A multi-tenant SaaS for restaurant, hotel F&B, and chef-run kitchens: track ingredient
+costs, cost out dishes automatically, and get a suggested price at your target profit
+margin. Web app + mobile app, sharing one costing engine and one Supabase backend.
 
 ## Project layout
 
@@ -23,13 +23,15 @@ supabase/migrations/  SQL schema + row-level security policies
    - **anon public** key (NOT the `service_role` secret key — never use that one in
      these apps)
 
-## 2. Run the database migration
+## 2. Run the database migrations
 
 1. In your Supabase project, open the **SQL Editor**.
-2. Paste the full contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
-   and run it. This creates the `bakeries`, `ingredients`, `recipes`, and
-   `recipe_ingredients` tables with row-level security, so each signed-up bakery only
-   ever sees its own data.
+2. Paste and run the contents of each file in [`supabase/migrations/`](supabase/migrations)
+   **in order** (`0001_init.sql`, then `0002`, `0003`, `0004`). Together they create the
+   `kitchens`, `ingredients`, `recipes`, and `recipe_ingredients` tables with row-level
+   security, so each signed-up kitchen only ever sees its own data. (`0001` alone
+   creates a table still named `bakeries` — the later migrations rename it — so don't
+   skip straight to the app after just `0001`.)
 
 ## 3. Configure environment variables
 
@@ -69,7 +71,7 @@ npm run test -w packages/shared
 npm run dev -w apps/web
 ```
 
-Open http://localhost:3000, sign up, create your bakery, add a few ingredients, then
+Open http://localhost:3000, sign up, create your kitchen, add a few ingredients, then
 build a recipe to see live cost and margin numbers.
 
 ## 7. Run the mobile app

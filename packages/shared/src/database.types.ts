@@ -1,12 +1,12 @@
 /**
- * Hand-written mirror of supabase/migrations/0001_init.sql. Row shapes use
- * the DB's snake_case column names; app code maps these to the camelCase
- * domain types in types.ts at the data-access boundary.
+ * Hand-written mirror of supabase/migrations/0001_init.sql (as amended by
+ * 0002-0004). Row shapes use the DB's snake_case column names; app code maps
+ * these to the camelCase domain types in types.ts at the data-access boundary.
  */
 export interface Database {
   public: {
     Tables: {
-      bakeries: {
+      kitchens: {
         Row: {
           id: string;
           owner_id: string;
@@ -24,13 +24,13 @@ export interface Database {
           default_overhead_percent?: number;
           default_labor_hourly_rate?: number;
         };
-        Update: Partial<Database["public"]["Tables"]["bakeries"]["Insert"]>;
+        Update: Partial<Database["public"]["Tables"]["kitchens"]["Insert"]>;
         Relationships: [];
       };
       ingredients: {
         Row: {
           id: string;
-          bakery_id: string;
+          kitchen_id: string;
           name: string;
           purchase_unit: string;
           package_size: number;
@@ -43,7 +43,7 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          bakery_id: string;
+          kitchen_id: string;
           name: string;
           purchase_unit: string;
           package_size: number;
@@ -58,7 +58,7 @@ export interface Database {
       recipes: {
         Row: {
           id: string;
-          bakery_id: string;
+          kitchen_id: string;
           name: string;
           category: string | null;
           yield_quantity: number;
@@ -75,7 +75,7 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          bakery_id: string;
+          kitchen_id: string;
           name: string;
           category?: string | null;
           yield_quantity: number;

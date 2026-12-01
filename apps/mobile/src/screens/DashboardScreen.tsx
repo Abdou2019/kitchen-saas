@@ -25,16 +25,16 @@ interface Row {
 }
 
 export function DashboardScreen() {
-  const { bakery } = useSession();
+  const { kitchen } = useSession();
   const [rows, setRows] = useState<Row[]>([]);
   const [ingredientCount, setIngredientCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    if (!bakery) return;
+    if (!kitchen) return;
     const [ingredients, recipesWithLines] = await Promise.all([
-      listIngredients(supabase, bakery.id),
-      listRecipesWithLines(supabase, bakery.id),
+      listIngredients(supabase, kitchen.id),
+      listRecipesWithLines(supabase, kitchen.id),
     ]);
     setIngredientCount(ingredients.length);
 
@@ -58,7 +58,7 @@ export function DashboardScreen() {
         return { recipe, breakdown, actualMargin, underpriced };
       }),
     );
-  }, [bakery?.id]);
+  }, [kitchen?.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -72,7 +72,7 @@ export function DashboardScreen() {
     setRefreshing(false);
   }
 
-  if (!bakery) return null;
+  if (!kitchen) return null;
   const flagged = rows.filter((r) => r.underpriced);
 
   return (
@@ -82,7 +82,7 @@ export function DashboardScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <View>
-        <Text className="text-2xl font-semibold text-foreground">{bakery.name}</Text>
+        <Text className="text-2xl font-semibold text-foreground">{kitchen.name}</Text>
         <Text className="mt-1 text-sm text-muted">
           {rows.length} recipe{rows.length === 1 ? "" : "s"} · {ingredientCount} ingredient
           {ingredientCount === 1 ? "" : "s"}
@@ -115,10 +115,10 @@ export function DashboardScreen() {
             {breakdown ? (
               <View className="mt-2 flex-row justify-between">
                 <Text className="text-sm text-muted">
-                  {formatMoney(breakdown.costPerPortion, bakery.currency)} cost
+                  {formatMoney(breakdown.costPerPortion, kitchen.currency)} cost
                 </Text>
                 <Text className="text-base font-semibold text-foreground">
-                  {formatMoney(breakdown.suggestedPrice, bakery.currency)}
+                  {formatMoney(breakdown.suggestedPrice, kitchen.currency)}
                 </Text>
               </View>
             ) : (

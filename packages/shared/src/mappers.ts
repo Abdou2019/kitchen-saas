@@ -1,12 +1,12 @@
 import type { Database } from "./database.types";
-import type { Bakery, Ingredient, Recipe, RecipeIngredientLine, Unit } from "./types";
+import type { Kitchen, Ingredient, Recipe, RecipeIngredientLine, Unit } from "./types";
 
-type BakeryRow = Database["public"]["Tables"]["bakeries"]["Row"];
+type KitchenRow = Database["public"]["Tables"]["kitchens"]["Row"];
 type IngredientRow = Database["public"]["Tables"]["ingredients"]["Row"];
 type RecipeRow = Database["public"]["Tables"]["recipes"]["Row"];
 type RecipeIngredientRow = Database["public"]["Tables"]["recipe_ingredients"]["Row"];
 
-export function bakeryFromRow(row: BakeryRow): Bakery {
+export function kitchenFromRow(row: KitchenRow): Kitchen {
   return {
     id: row.id,
     ownerId: row.owner_id,
@@ -17,23 +17,23 @@ export function bakeryFromRow(row: BakeryRow): Bakery {
   };
 }
 
-export function bakeryToRow(
-  bakery: Omit<Bakery, "id"> & { id?: string },
-): Database["public"]["Tables"]["bakeries"]["Insert"] {
+export function kitchenToRow(
+  kitchen: Omit<Kitchen, "id"> & { id?: string },
+): Database["public"]["Tables"]["kitchens"]["Insert"] {
   return {
-    id: bakery.id,
-    owner_id: bakery.ownerId,
-    name: bakery.name,
-    currency: bakery.currency,
-    default_overhead_percent: bakery.defaultOverheadPercent,
-    default_labor_hourly_rate: bakery.defaultLaborHourlyRate,
+    id: kitchen.id,
+    owner_id: kitchen.ownerId,
+    name: kitchen.name,
+    currency: kitchen.currency,
+    default_overhead_percent: kitchen.defaultOverheadPercent,
+    default_labor_hourly_rate: kitchen.defaultLaborHourlyRate,
   };
 }
 
 export function ingredientFromRow(row: IngredientRow): Ingredient {
   return {
     id: row.id,
-    bakeryId: row.bakery_id,
+    kitchenId: row.kitchen_id,
     name: row.name,
     purchaseUnit: row.purchase_unit as Unit,
     packageSize: row.package_size,
@@ -49,7 +49,7 @@ export function ingredientToRow(
 ): Database["public"]["Tables"]["ingredients"]["Insert"] {
   return {
     id: ingredient.id,
-    bakery_id: ingredient.bakeryId,
+    kitchen_id: ingredient.kitchenId,
     name: ingredient.name,
     purchase_unit: ingredient.purchaseUnit,
     package_size: ingredient.packageSize,
@@ -63,7 +63,7 @@ export function ingredientToRow(
 export function recipeFromRow(row: RecipeRow): Recipe {
   return {
     id: row.id,
-    bakeryId: row.bakery_id,
+    kitchenId: row.kitchen_id,
     name: row.name,
     category: row.category ?? undefined,
     yieldQuantity: row.yield_quantity,
@@ -83,7 +83,7 @@ export function recipeToRow(
 ): Database["public"]["Tables"]["recipes"]["Insert"] {
   return {
     id: recipe.id,
-    bakery_id: recipe.bakeryId,
+    kitchen_id: recipe.kitchenId,
     name: recipe.name,
     category: recipe.category ?? null,
     yield_quantity: recipe.yieldQuantity,

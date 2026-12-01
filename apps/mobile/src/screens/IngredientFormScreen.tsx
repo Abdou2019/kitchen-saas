@@ -26,7 +26,7 @@ export function IngredientFormScreen({
   route,
   navigation,
 }: NativeStackScreenProps<IngredientsStackParamList, "IngredientForm">) {
-  const { bakery } = useSession();
+  const { kitchen } = useSession();
   const id = route.params?.id;
 
   const [loadingInitial, setLoadingInitial] = useState(!!id);
@@ -62,11 +62,11 @@ export function IngredientFormScreen({
     const size = Number(packageSize);
     const cost = Number(packageCost);
     const waste = Number(wastePercent);
-    if (!(size > 0) || Number.isNaN(cost) || waste < 0 || waste >= 100 || !bakery) return null;
+    if (!(size > 0) || Number.isNaN(cost) || waste < 0 || waste >= 100 || !kitchen) return null;
     try {
       const preview: Ingredient = {
         id: "preview",
-        bakeryId: bakery.id,
+        kitchenId: kitchen.id,
         name,
         purchaseUnit,
         packageSize: size,
@@ -80,13 +80,13 @@ export function IngredientFormScreen({
   })();
 
   async function handleSave() {
-    if (!bakery) return;
+    if (!kitchen) return;
     setSaving(true);
     setError(null);
     try {
       await saveIngredient(supabase, {
         id,
-        bakeryId: bakery.id,
+        kitchenId: kitchen.id,
         name,
         purchaseUnit,
         packageSize: Number(packageSize),
@@ -124,7 +124,7 @@ export function IngredientFormScreen({
     ]);
   }
 
-  if (loadingInitial || !bakery) return null;
+  if (loadingInitial || !kitchen) return null;
 
   return (
     <KeyboardAvoidingView
@@ -156,7 +156,7 @@ export function IngredientFormScreen({
 
           <View className="flex-row gap-3">
             <View className="flex-1">
-              <Field label={`Package cost (${bakery.currency})`}>
+              <Field label={`Package cost (${kitchen.currency})`}>
                 <Input keyboardType="decimal-pad" value={packageCost} onChangeText={setPackageCost} />
               </Field>
             </View>
@@ -173,7 +173,7 @@ export function IngredientFormScreen({
 
           {previewCost !== null && (
             <Text className="mb-3 text-sm text-muted">
-              ≈ {formatUnitCost(previewCost, bakery.currency)} per{" "}
+              ≈ {formatUnitCost(previewCost, kitchen.currency)} per{" "}
               {unitCategory(purchaseUnit) === "count" ? "piece" : unitCategory(purchaseUnit) === "weight" ? "gram" : "ml"}
             </Text>
           )}

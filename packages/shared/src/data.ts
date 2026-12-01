@@ -1,9 +1,9 @@
 import type { Database } from "./database.types";
-import type { Bakery, Ingredient, Recipe, RecipeIngredientLine } from "./types";
+import type { Kitchen, Ingredient, Recipe, RecipeIngredientLine } from "./types";
 import type { SupabaseClient } from "./supabase";
 import {
-  bakeryFromRow,
-  bakeryToRow,
+  kitchenFromRow,
+  kitchenToRow,
   ingredientFromRow,
   ingredientToRow,
   recipeFromRow,
@@ -14,27 +14,27 @@ import {
 
 type DB = SupabaseClient<Database>;
 
-export async function getBakery(supabase: DB): Promise<Bakery | null> {
+export async function getKitchen(supabase: DB): Promise<Kitchen | null> {
   const { data, error } = await supabase
-    .from("bakeries")
+    .from("kitchens")
     .select("*")
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
 
   if (error) throw error;
-  return data ? bakeryFromRow(data) : null;
+  return data ? kitchenFromRow(data) : null;
 }
 
-export async function createBakery(
+export async function createKitchen(
   supabase: DB,
   ownerId: string,
   input: { name: string; currency: string },
-): Promise<Bakery> {
+): Promise<Kitchen> {
   const { data, error } = await supabase
-    .from("bakeries")
+    .from("kitchens")
     .insert(
-      bakeryToRow({
+      kitchenToRow({
         ownerId,
         name: input.name,
         currency: input.currency,
@@ -46,26 +46,26 @@ export async function createBakery(
     .single();
 
   if (error) throw error;
-  return bakeryFromRow(data);
+  return kitchenFromRow(data);
 }
 
-export async function updateBakery(supabase: DB, bakery: Bakery): Promise<Bakery> {
+export async function updateKitchen(supabase: DB, kitchen: Kitchen): Promise<Kitchen> {
   const { data, error } = await supabase
-    .from("bakeries")
-    .update(bakeryToRow(bakery))
-    .eq("id", bakery.id)
+    .from("kitchens")
+    .update(kitchenToRow(kitchen))
+    .eq("id", kitchen.id)
     .select("*")
     .single();
 
   if (error) throw error;
-  return bakeryFromRow(data);
+  return kitchenFromRow(data);
 }
 
-export async function listIngredients(supabase: DB, bakeryId: string): Promise<Ingredient[]> {
+export async function listIngredients(supabase: DB, kitchenId: string): Promise<Ingredient[]> {
   const { data, error } = await supabase
     .from("ingredients")
     .select("*")
-    .eq("bakery_id", bakeryId)
+    .eq("kitchen_id", kitchenId)
     .order("name", { ascending: true });
 
   if (error) throw error;
@@ -97,11 +97,11 @@ export async function deleteIngredient(supabase: DB, id: string): Promise<void> 
   if (error) throw error;
 }
 
-export async function listRecipes(supabase: DB, bakeryId: string): Promise<Recipe[]> {
+export async function listRecipes(supabase: DB, kitchenId: string): Promise<Recipe[]> {
   const { data, error } = await supabase
     .from("recipes")
     .select("*")
-    .eq("bakery_id", bakeryId)
+    .eq("kitchen_id", kitchenId)
     .order("name", { ascending: true });
 
   if (error) throw error;
@@ -134,9 +134,9 @@ export async function getRecipeWithLines(
 
 export async function listRecipesWithLines(
   supabase: DB,
-  bakeryId: string,
+  kitchenId: string,
 ): Promise<Array<{ recipe: Recipe; lines: RecipeIngredientLine[] }>> {
-  const recipes = await listRecipes(supabase, bakeryId);
+  const recipes = await listRecipes(supabase, kitchenId);
   if (recipes.length === 0) return [];
 
   const { data: lineRows, error } = await supabase

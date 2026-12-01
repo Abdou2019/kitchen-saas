@@ -36,14 +36,14 @@ function newLineKey() {
 }
 
 export function RecipeEditor({
-  bakeryId,
+  kitchenId,
   currency,
   ingredients,
   initial,
   defaultOverheadPercent = 0,
   defaultLaborHourlyRate = 0,
 }: {
-  bakeryId: string;
+  kitchenId: string;
   currency: string;
   ingredients: Ingredient[];
   initial?: { recipe: Recipe; lines: RecipeIngredientLine[] };
@@ -104,7 +104,7 @@ export function RecipeEditor({
 
   const draftRecipe: Recipe = {
     id: initial?.recipe.id ?? "draft",
-    bakeryId,
+    kitchenId,
     name,
     category: category || undefined,
     yieldQuantity: Number(yieldQuantity) || 0,
@@ -176,7 +176,7 @@ export function RecipeEditor({
     try {
       const saved = await saveRecipe(supabase, {
         id: initial?.recipe.id,
-        bakeryId,
+        kitchenId,
         name,
         category: category || undefined,
         yieldQuantity: Number(yieldQuantity),
