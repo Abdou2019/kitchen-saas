@@ -1,7 +1,7 @@
 # Roadmap — validated by prior Etsy products
 
 Before Kitchen existed as a SaaS, the same costing problem was sold as static
-Excel/PDF downloads (`/Users/abdou/Etsy`), plus one interactive standalone tool
+Excel/PDF downloads (`/Users/abdou/Projects/4-Kitchen-and-Food/etsy-products`), plus one interactive standalone tool
 (`menu-engineering-analyzer.html`, loose in this folder — restaurant menu
 profitability, not a bakery product). Those products already validated demand for
 features Kitchen doesn't have yet. Listed here so they aren't re-discovered from
