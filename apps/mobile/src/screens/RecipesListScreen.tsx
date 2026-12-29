@@ -19,20 +19,20 @@ import type { RecipesStackParamList } from "@/navigation/types";
 export function RecipesListScreen({
   navigation,
 }: NativeStackScreenProps<RecipesStackParamList, "RecipesList">) {
-  const { bakery } = useSession();
+  const { kitchen } = useSession();
   const [rows, setRows] = useState<Array<{ recipe: Recipe; lines: RecipeIngredientLine[] }>>([]);
   const [ingredientsById, setIngredientsById] = useState<Record<string, Ingredient>>({});
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    if (!bakery) return;
+    if (!kitchen) return;
     const [ingredients, recipesWithLines] = await Promise.all([
-      listIngredients(supabase, bakery.id),
-      listRecipesWithLines(supabase, bakery.id),
+      listIngredients(supabase, kitchen.id),
+      listRecipesWithLines(supabase, kitchen.id),
     ]);
     setIngredientsById(Object.fromEntries(ingredients.map((i) => [i.id, i])));
     setRows(recipesWithLines);
-  }, [bakery?.id]);
+  }, [kitchen?.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -56,7 +56,7 @@ export function RecipesListScreen({
     setRefreshing(false);
   }
 
-  if (!bakery) return null;
+  if (!kitchen) return null;
 
   return (
     <ScrollView
@@ -93,10 +93,10 @@ export function RecipesListScreen({
                 {breakdown ? (
                   <View className="mt-2 flex-row justify-between">
                     <Text className="text-sm text-muted">
-                      {formatMoney(breakdown.costPerPortion, bakery.currency)} cost
+                      {formatMoney(breakdown.costPerPortion, kitchen.currency)} cost
                     </Text>
                     <Text className="text-base font-semibold text-foreground">
-                      {formatMoney(breakdown.suggestedPrice, bakery.currency)}
+                      {formatMoney(breakdown.suggestedPrice, kitchen.currency)}
                     </Text>
                   </View>
                 ) : (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireBakery } from "@/lib/session";
+import { requireKitchen } from "@/lib/session";
 import {
   listIngredients,
   listRecipesWithLines,
@@ -13,10 +13,10 @@ import { Badge } from "@/components/ui/badge";
 import { formatMoney, formatPercent } from "@/lib/utils";
 
 export default async function DashboardPage() {
-  const { supabase, bakery } = await requireBakery();
+  const { supabase, kitchen } = await requireKitchen();
   const [ingredients, recipesWithLines] = await Promise.all([
-    listIngredients(supabase, bakery.id),
-    listRecipesWithLines(supabase, bakery.id),
+    listIngredients(supabase, kitchen.id),
+    listRecipesWithLines(supabase, kitchen.id),
   ]);
   const ingredientsById = Object.fromEntries(ingredients.map((i) => [i.id, i]));
 
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
           <p className="mt-1 text-sm text-muted">
-            {bakery.name} · {recipesWithLines.length} recipe
+            {kitchen.name} · {recipesWithLines.length} recipe
             {recipesWithLines.length === 1 ? "" : "s"} · {ingredients.length} ingredient
             {ingredients.length === 1 ? "" : "s"}
           </p>
@@ -109,13 +109,13 @@ export default async function DashboardPage() {
                   ) : (
                     <>
                       <td className="px-4 py-3 text-foreground">
-                        {formatMoney(breakdown.costPerPortion, bakery.currency)}
+                        {formatMoney(breakdown.costPerPortion, kitchen.currency)}
                       </td>
                       <td className="px-4 py-3 text-foreground">
-                        {formatMoney(breakdown.suggestedPrice, bakery.currency)}
+                        {formatMoney(breakdown.suggestedPrice, kitchen.currency)}
                       </td>
                       <td className="px-4 py-3 text-foreground">
-                        {recipe.sellingPrice ? formatMoney(recipe.sellingPrice, bakery.currency) : "—"}
+                        {recipe.sellingPrice ? formatMoney(recipe.sellingPrice, kitchen.currency) : "—"}
                       </td>
                       <td className="px-4 py-3">
                         {actualMargin === null ? (

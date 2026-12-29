@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getBakery } from "@kitchen/shared";
+import { getKitchen } from "@kitchen/shared";
 import { OnboardingForm } from "@/components/onboarding-form";
 
 export default async function OnboardingPage() {
@@ -10,14 +10,14 @@ export default async function OnboardingPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const bakery = await getBakery(supabase);
-  if (bakery) redirect("/");
+  const kitchen = await getKitchen(supabase);
+  if (kitchen) redirect("/");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-foreground">Set up your bakery</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Set up your kitchen</h1>
           <p className="mt-1 text-sm text-muted">
             This becomes your workspace for ingredients and recipes.
           </p>

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { createBakery } from "@kitchen/shared";
+import { createKitchen } from "@kitchen/shared";
 import { COMMON_CURRENCIES, OTHER_CURRENCIES } from "@/lib/currencies";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -35,8 +35,8 @@ export function OnboardingForm() {
     }
 
     try {
-      await createBakery(supabase, user.id, { name, currency });
-      router.push("/");
+      await createKitchen(supabase, user.id, { name, currency });
+      router.push("/dashboard");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -48,13 +48,13 @@ export function OnboardingForm() {
     <Card>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="name">Bakery name</Label>
+          <Label htmlFor="name">Kitchen name</Label>
           <Input
             id="name"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Le Petit Four"
+            placeholder="The Riverside Grill"
           />
         </div>
         <div>
@@ -78,7 +78,7 @@ export function OnboardingForm() {
         </div>
         {error && <p className="text-sm text-danger">{error}</p>}
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Creating…" : "Create bakery"}
+          {loading ? "Creating…" : "Create kitchen"}
         </Button>
       </form>
     </Card>

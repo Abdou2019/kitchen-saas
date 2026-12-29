@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireBakery } from "@/lib/session";
+import { requireKitchen } from "@/lib/session";
 import { listIngredients } from "@kitchen/shared";
 import { ingredientCostPerBaseUnit, unitCategory } from "@kitchen/shared";
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,8 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { formatMoney, formatUnitCost } from "@/lib/utils";
 
 export default async function IngredientsPage() {
-  const { supabase, bakery } = await requireBakery();
-  const ingredients = await listIngredients(supabase, bakery.id);
+  const { supabase, kitchen } = await requireKitchen();
+  const ingredients = await listIngredients(supabase, kitchen.id);
 
   return (
     <div className="space-y-6">
@@ -57,11 +57,11 @@ export default async function IngredientsPage() {
                       </Link>
                     </td>
                     <td className="px-4 py-3 text-foreground">
-                      {ingredient.packageSize} {ingredient.purchaseUnit} · {formatMoney(ingredient.packageCost, bakery.currency)}
+                      {ingredient.packageSize} {ingredient.purchaseUnit} · {formatMoney(ingredient.packageCost, kitchen.currency)}
                     </td>
                     <td className="px-4 py-3 text-foreground">{ingredient.wastePercent}%</td>
                     <td className="px-4 py-3 text-foreground">
-                      {costPerBase !== null ? `${formatUnitCost(costPerBase, bakery.currency)} / ${baseLabel}` : "—"}
+                      {costPerBase !== null ? `${formatUnitCost(costPerBase, kitchen.currency)} / ${baseLabel}` : "—"}
                     </td>
                     <td className="px-4 py-3 text-muted">{ingredient.supplier || "—"}</td>
                   </tr>

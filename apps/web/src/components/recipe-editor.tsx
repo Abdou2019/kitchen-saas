@@ -36,14 +36,14 @@ function newLineKey() {
 }
 
 export function RecipeEditor({
-  bakeryId,
+  kitchenId,
   currency,
   ingredients,
   initial,
   defaultOverheadPercent = 0,
   defaultLaborHourlyRate = 0,
 }: {
-  bakeryId: string;
+  kitchenId: string;
   currency: string;
   ingredients: Ingredient[];
   initial?: { recipe: Recipe; lines: RecipeIngredientLine[] };
@@ -104,7 +104,7 @@ export function RecipeEditor({
 
   const draftRecipe: Recipe = {
     id: initial?.recipe.id ?? "draft",
-    bakeryId,
+    kitchenId,
     name,
     category: category || undefined,
     yieldQuantity: Number(yieldQuantity) || 0,
@@ -176,7 +176,7 @@ export function RecipeEditor({
     try {
       const saved = await saveRecipe(supabase, {
         id: initial?.recipe.id,
-        bakeryId,
+        kitchenId,
         name,
         category: category || undefined,
         yieldQuantity: Number(yieldQuantity),
@@ -426,7 +426,22 @@ export function RecipeEditor({
             <p className="mt-3 text-sm text-muted">{breakdownError}</p>
           ) : breakdown ? (
             <div className="mt-4 space-y-3 text-sm">
-              <Row label="Ingredients" value={formatMoney(breakdown.ingredientsCost, currency)} />
+              <Row
+                label="Ingredients (usable)"
+                value={formatMoney(breakdown.ingredientsUsableCost, currency)}
+              />
+              {breakdown.wasteCost > 0 ? (
+                <div className="flex items-center justify-between">
+                  <span className={cn("text-muted", breakdown.wasteHigh && "text-warning")}>
+                    Waste / trim / spoilage
+                    {breakdown.wasteHigh ? " · high" : ""}
+                  </span>
+                  <span className={cn(breakdown.wasteHigh && "font-medium text-warning")}>
+                    {formatMoney(breakdown.wasteCost, currency)}
+                  </span>
+                </div>
+              ) : null}
+              <Row label="Ingredients total" value={formatMoney(breakdown.ingredientsCost, currency)} bold />
               <Row label="Labor" value={formatMoney(breakdown.laborCost, currency)} />
               <Row label="Packaging" value={formatMoney(breakdown.packagingCost, currency)} />
               <Row label="Overhead" value={formatMoney(breakdown.overheadCost, currency)} />

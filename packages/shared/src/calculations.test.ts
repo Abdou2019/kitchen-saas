@@ -18,7 +18,7 @@ import {
 
 const flour: Ingredient = {
   id: "ing-flour",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Flour",
   purchaseUnit: "kg",
   packageSize: 1,
@@ -28,7 +28,7 @@ const flour: Ingredient = {
 
 const butter: Ingredient = {
   id: "ing-butter",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Butter",
   purchaseUnit: "g",
   packageSize: 500,
@@ -38,7 +38,7 @@ const butter: Ingredient = {
 
 const eggs: Ingredient = {
   id: "ing-eggs",
-  bakeryId: "bakery-1",
+  kitchenId: "kitchen-1",
   name: "Eggs",
   purchaseUnit: "piece",
   packageSize: 12,
@@ -157,7 +157,7 @@ describe("laborCost / margin / markup", () => {
 describe("recipeCostBreakdown", () => {
   const recipe: Recipe = {
     id: "recipe-1",
-    bakeryId: "bakery-1",
+    kitchenId: "kitchen-1",
     name: "Butter Cookies",
     yieldQuantity: 24,
     yieldUnit: "cookies",
@@ -176,8 +176,11 @@ describe("recipeCostBreakdown", () => {
 
   it("produces a full breakdown with overhead applied on top", () => {
     const breakdown = recipeCostBreakdown(recipe, lines, byId);
-    // ingredients: 1.00 + 3.125 + 0.5 = 4.625
+    // usable: 1.00 + 2.50 + 0.5 = 4.00; waste from butter: 0.625
+    expect(breakdown.ingredientsUsableCost).toBeCloseTo(4, 6);
+    expect(breakdown.wasteCost).toBeCloseTo(0.625, 6);
     expect(breakdown.ingredientsCost).toBeCloseTo(4.625, 6);
+    expect(breakdown.wasteHigh).toBe(true);
     expect(breakdown.laborCost).toBeCloseTo(10, 6);
     expect(breakdown.packagingCost).toBe(2);
     const subtotal = 4.625 + 10 + 2;
@@ -196,7 +199,7 @@ describe("recipeCostBreakdown", () => {
 describe("scaleRecipe", () => {
   const recipe: Recipe = {
     id: "recipe-1",
-    bakeryId: "bakery-1",
+    kitchenId: "kitchen-1",
     name: "Butter Cookies",
     yieldQuantity: 24,
     yieldUnit: "cookies",

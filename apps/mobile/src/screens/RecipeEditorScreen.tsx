@@ -45,7 +45,7 @@ export function RecipeEditorScreen({
   route,
   navigation,
 }: NativeStackScreenProps<RecipesStackParamList, "RecipeEditor">) {
-  const { bakery } = useSession();
+  const { kitchen } = useSession();
   const id = route.params?.id;
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -67,10 +67,10 @@ export function RecipeEditorScreen({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!bakery) return;
+    if (!kitchen) return;
     (async () => {
       const [ingredientList, recipeWithLines] = await Promise.all([
-        listIngredients(supabase, bakery.id),
+        listIngredients(supabase, kitchen.id),
         id ? getRecipeWithLines(supabase, id) : Promise.resolve(null),
       ]);
       setIngredients(ingredientList);
@@ -95,13 +95,13 @@ export function RecipeEditorScreen({
             unit: l.unit,
           })),
         );
-      } else if (bakery) {
-        setLaborHourlyRate(bakery.defaultLaborHourlyRate.toString());
-        setOverheadPercent(bakery.defaultOverheadPercent.toString());
+      } else if (kitchen) {
+        setLaborHourlyRate(kitchen.defaultLaborHourlyRate.toString());
+        setOverheadPercent(kitchen.defaultOverheadPercent.toString());
       }
       setLoadingInitial(false);
     })();
-  }, [bakery?.id, id]);
+  }, [kitchen?.id, id]);
 
   useEffect(() => {
     navigation.setOptions({ title: id ? "Edit recipe" : "New recipe" });
@@ -127,11 +127,11 @@ export function RecipeEditorScreen({
     setLines((prev) => prev.filter((line) => line.key !== key));
   }
 
-  if (!bakery || loadingInitial) return null;
+  if (!kitchen || loadingInitial) return null;
 
   const draftRecipe: Recipe = {
     id: id ?? "draft",
-    bakeryId: bakery.id,
+    kitchenId: kitchen.id,
     name,
     category: category || undefined,
     yieldQuantity: Number(yieldQuantity) || 0,
@@ -199,7 +199,7 @@ export function RecipeEditorScreen({
     try {
       const saved = await saveRecipe(supabase, {
         id,
-        bakeryId: bakery!.id,
+        kitchenId: kitchen!.id,
         name,
         category: category || undefined,
         yieldQuantity: Number(yieldQuantity),
@@ -337,14 +337,14 @@ export function RecipeEditorScreen({
               </Field>
             </View>
             <View className="flex-1">
-              <Field label={`Labor rate (${bakery.currency}/hr)`}>
+              <Field label={`Labor rate (${kitchen.currency}/hr)`}>
                 <Input keyboardType="decimal-pad" value={laborHourlyRate} onChangeText={setLaborHourlyRate} />
               </Field>
             </View>
           </View>
           <View className="flex-row gap-3">
             <View className="flex-1">
-              <Field label={`Packaging (${bakery.currency})`}>
+              <Field label={`Packaging (${kitchen.currency})`}>
                 <Input keyboardType="decimal-pad" value={packagingCost} onChangeText={setPackagingCost} />
               </Field>
             </View>
@@ -369,7 +369,7 @@ export function RecipeEditorScreen({
               </Field>
             </View>
             <View className="flex-1">
-              <Field label={`Your price (${bakery.currency}, optional)`}>
+              <Field label={`Your price (${kitchen.currency}, optional)`}>
                 <Input keyboardType="decimal-pad" value={sellingPrice} onChangeText={setSellingPrice} />
               </Field>
             </View>
@@ -382,15 +382,25 @@ export function RecipeEditorScreen({
             <Text className="mt-2 text-sm text-muted">{breakdownError}</Text>
           ) : breakdown ? (
             <View className="mt-3 gap-2">
-              <Row label="Ingredients" value={formatMoney(breakdown.ingredientsCost, bakery.currency)} />
-              <Row label="Labor" value={formatMoney(breakdown.laborCost, bakery.currency)} />
-              <Row label="Packaging" value={formatMoney(breakdown.packagingCost, bakery.currency)} />
-              <Row label="Overhead" value={formatMoney(breakdown.overheadCost, bakery.currency)} />
+              <Row
+                label="Ingredients (usable)"
+                value={formatMoney(breakdown.ingredientsUsableCost, kitchen.currency)}
+              />
+              {breakdown.wasteCost > 0 ? (
+                <Row
+                  label={breakdown.wasteHigh ? "Waste · high" : "Waste / trim / spoilage"}
+                  value={formatMoney(breakdown.wasteCost, kitchen.currency)}
+                />
+              ) : null}
+              <Row label="Ingredients total" value={formatMoney(breakdown.ingredientsCost, kitchen.currency)} bold />
+              <Row label="Labor" value={formatMoney(breakdown.laborCost, kitchen.currency)} />
+              <Row label="Packaging" value={formatMoney(breakdown.packagingCost, kitchen.currency)} />
+              <Row label="Overhead" value={formatMoney(breakdown.overheadCost, kitchen.currency)} />
               <View className="border-t border-border pt-2">
-                <Row label="Total cost" value={formatMoney(breakdown.totalCost, bakery.currency)} bold />
+                <Row label="Total cost" value={formatMoney(breakdown.totalCost, kitchen.currency)} bold />
                 <Row
                   label={`Cost / ${yieldUnit || "unit"}`}
-                  value={formatMoney(breakdown.costPerPortion, bakery.currency)}
+                  value={formatMoney(breakdown.costPerPortion, kitchen.currency)}
                   bold
                 />
               </View>
@@ -399,7 +409,7 @@ export function RecipeEditorScreen({
                   Suggested price at {formatPercent(draftRecipe.targetMarginPercent)} margin
                 </Text>
                 <Text className="mt-1 text-xl font-semibold text-success">
-                  {formatMoney(breakdown.suggestedPrice, bakery.currency)}
+                  {formatMoney(breakdown.suggestedPrice, kitchen.currency)}
                 </Text>
                 {suggestedMarkup !== null && (
                   <Text className="mt-0.5 text-xs text-success">
@@ -412,7 +422,7 @@ export function RecipeEditorScreen({
                   className={`rounded-lg p-3 ${actualMargin !== null && actualMargin < draftRecipe.targetMarginPercent ? "bg-danger-bg" : "bg-border/40"}`}
                 >
                   <Text className="text-xs font-medium uppercase tracking-wide text-muted">
-                    At your price of {formatMoney(draftRecipe.sellingPrice, bakery.currency)}
+                    At your price of {formatMoney(draftRecipe.sellingPrice, kitchen.currency)}
                   </Text>
                   <View className="mt-1 flex-row items-center gap-2">
                     <Badge

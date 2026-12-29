@@ -61,7 +61,7 @@ export default function TermsPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold">6. Your data</h2>
           <p>
-            You own the ingredient, recipe, and bakery data you enter into the Service. You can export or
+            You own the ingredient, recipe, and kitchen data you enter into the Service. You can export or
             delete it at any time by [describe the actual export/delete mechanism once built, or contact
             support@[yourdomain] in the meantime].
           </p>

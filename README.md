@@ -1,8 +1,8 @@
 # Kitchen — Recipe Costing & Margins
 
-A multi-tenant SaaS app for pastry/bakery businesses: track ingredient costs, cost out
-recipes automatically, and get a suggested price at your target profit margin. Web app
-+ mobile app, sharing one costing engine and one Supabase backend.
+A multi-tenant SaaS for restaurant, hotel F&B, and chef-run kitchens: track ingredient
+costs, cost out dishes automatically, and get a suggested price at your target profit
+margin. Web app + mobile app, sharing one costing engine and one Supabase backend.
 
 ## Project layout
 
@@ -23,13 +23,15 @@ supabase/migrations/  SQL schema + row-level security policies
    - **anon public** key (NOT the `service_role` secret key — never use that one in
      these apps)
 
-## 2. Run the database migration
+## 2. Run the database migrations
 
 1. In your Supabase project, open the **SQL Editor**.
-2. Paste the full contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
-   and run it. This creates the `bakeries`, `ingredients`, `recipes`, and
-   `recipe_ingredients` tables with row-level security, so each signed-up bakery only
-   ever sees its own data.
+2. Paste and run the contents of each file in [`supabase/migrations/`](supabase/migrations)
+   **in order** (`0001` through `0005`). Together they create the
+   `kitchens`, `ingredients`, `recipes`, and `recipe_ingredients` tables with row-level
+   security, so each signed-up kitchen only ever sees its own data. (`0001` alone
+   creates a table still named `bakeries` — the later migrations rename it — so don't
+   skip straight to the app after just `0001`.)
 
 ## 3. Configure environment variables
 
@@ -69,7 +71,7 @@ npm run test -w packages/shared
 npm run dev -w apps/web
 ```
 
-Open http://localhost:3000, sign up, create your bakery, add a few ingredients, then
+Open http://localhost:3000, sign up, create your kitchen, add a few ingredients, then
 build a recipe to see live cost and margin numbers.
 
 ## 7. Run the mobile app
@@ -99,13 +101,27 @@ and vice versa.
   packaging cost for a new batch size — useful for scaling a recipe up for a bulk
   order.
 
-## Deploying later
+## Architecture and security
 
-This is set up for local development only. When you're ready to sell it as a hosted
-product:
-- **Web**: deploy `apps/web` to Vercel (or any Next.js host) with the same two env vars.
-- **Mobile**: build with [EAS Build](https://docs.expo.dev/build/introduction/) and
-  submit to the App Store / Play Store.
-- **Backend**: your Supabase project is already production-ready — no migration needed,
-  just point production env vars at it (or create a separate prod project and re-run
-  the migration there).
+- **Frontend**: `apps/web` (Next.js) + `apps/mobile` (Expo)
+- **Backend**: Supabase Postgres + Auth + RLS (`supabase/migrations/`) — no separate API server to run
+- **Domain logic**: `packages/shared` (costing engine + data access)
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md).
+
+## Deploying (hosted or self-host)
+
+**Backend**
+
+1. Create a **production** Supabase project (separate from dev).
+2. Run all migrations in `supabase/migrations/` in order.
+3. Enable Supabase Auth email settings and redirect URLs for your web domain.
+
+**Web**
+
+- **Vercel / managed**: deploy `apps/web` with `NEXT_PUBLIC_SUPABASE_*` and `NEXT_PUBLIC_GITHUB_REPO`.
+- **Docker (scale-out)**: `docker compose up --build` after setting env vars (see `docker-compose.yml`). Health: `GET /api/health`.
+
+**Mobile**
+
+- [EAS Build](https://docs.expo.dev/build/introduction/) with `EXPO_PUBLIC_SUPABASE_*` and `EXPO_PUBLIC_WEB_APP_URL` pointing at your deployed web app.

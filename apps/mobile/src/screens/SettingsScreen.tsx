@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { updateBakery } from "@kitchen/shared";
+import { updateKitchen } from "@kitchen/shared";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/session";
 import { COMMON_CURRENCIES, OTHER_CURRENCIES } from "@/lib/currencies";
@@ -11,33 +11,33 @@ import { Input } from "@/components/Input";
 import { Select } from "@/components/Select";
 
 export function SettingsScreen() {
-  const { bakery, refreshBakery } = useSession();
-  const [name, setName] = useState(bakery?.name ?? "");
-  const [currency, setCurrency] = useState(bakery?.currency ?? "USD");
+  const { kitchen, refreshKitchen } = useSession();
+  const [name, setName] = useState(kitchen?.name ?? "");
+  const [currency, setCurrency] = useState(kitchen?.currency ?? "USD");
   const [defaultOverheadPercent, setDefaultOverheadPercent] = useState(
-    bakery?.defaultOverheadPercent.toString() ?? "0",
+    kitchen?.defaultOverheadPercent.toString() ?? "0",
   );
   const [defaultLaborHourlyRate, setDefaultLaborHourlyRate] = useState(
-    bakery?.defaultLaborHourlyRate.toString() ?? "0",
+    kitchen?.defaultLaborHourlyRate.toString() ?? "0",
   );
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSave() {
-    if (!bakery) return;
+    if (!kitchen) return;
     setLoading(true);
     setError(null);
     setSaved(false);
     try {
-      await updateBakery(supabase, {
-        ...bakery,
+      await updateKitchen(supabase, {
+        ...kitchen,
         name,
         currency,
         defaultOverheadPercent: Number(defaultOverheadPercent) || 0,
         defaultLaborHourlyRate: Number(defaultLaborHourlyRate) || 0,
       });
-      await refreshBakery();
+      await refreshKitchen();
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -50,7 +50,7 @@ export function SettingsScreen() {
     await supabase.auth.signOut();
   }
 
-  if (!bakery) return null;
+  if (!kitchen) return null;
 
   return (
     <KeyboardAvoidingView
@@ -59,7 +59,7 @@ export function SettingsScreen() {
     >
       <ScrollView contentContainerClassName="p-4 gap-4">
         <Card>
-          <Field label="Bakery name">
+          <Field label="Kitchen name">
             <Input value={name} onChangeText={setName} />
           </Field>
           <Field label="Currency">

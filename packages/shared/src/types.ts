@@ -2,7 +2,7 @@ export type Unit = "g" | "kg" | "ml" | "l" | "piece" | "cup" | "tbsp" | "tsp";
 
 export type UnitCategory = "weight" | "volume" | "count";
 
-export interface Bakery {
+export interface Kitchen {
   id: string;
   ownerId: string;
   name: string;
@@ -13,12 +13,12 @@ export interface Bakery {
 
 export interface Ingredient {
   id: string;
-  bakeryId: string;
+  kitchenId: string;
   name: string;
   purchaseUnit: Unit;
   /** Size of one purchased package, in purchaseUnit. */
   packageSize: number;
-  /** Cost of one purchased package, in the bakery's currency. */
+  /** Cost of one purchased package, in the kitchen's currency. */
   packageCost: number;
   /** Percentage of the package lost to trim/spoilage/waste (0-100). */
   wastePercent: number;
@@ -28,7 +28,7 @@ export interface Ingredient {
 
 export interface Recipe {
   id: string;
-  bakeryId: string;
+  kitchenId: string;
   name: string;
   category?: string;
   /** How many units this recipe produces, e.g. 12 cookies, 1 cake. */
@@ -55,6 +55,11 @@ export interface RecipeIngredientLine {
 }
 
 export interface RecipeCostBreakdown {
+  /** Ingredient cost assuming 0% waste on every line. */
+  ingredientsUsableCost: number;
+  /** Extra ingredient cost from trim / spoilage / waste % on packages. */
+  wasteCost: number;
+  /** Usable + waste — same total as before waste was split out. */
   ingredientsCost: number;
   laborCost: number;
   packagingCost: number;
@@ -62,4 +67,6 @@ export interface RecipeCostBreakdown {
   totalCost: number;
   costPerPortion: number;
   suggestedPrice: number;
+  /** True when wasteCost is more than 10% of ingredientsCost (Etsy calculator rule). */
+  wasteHigh: boolean;
 }

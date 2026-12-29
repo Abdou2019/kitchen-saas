@@ -8,9 +8,9 @@ constraint, new/changed RLS policy).
 2. Write a new file in `supabase/migrations/`, numbered after the last one
    (`000N_description.sql`). Never edit a migration that's already been applied.
 3. Every new table gets:
-   - a `bakery_id` (or equivalent tenant) foreign key,
+   - a `kitchen_id` (or equivalent tenant) foreign key,
    - row-level security enabled,
-   - policies scoping all reads/writes to the caller's own bakery.
+   - policies scoping all reads/writes to the caller's own kitchen.
 4. Update `packages/shared/src/types.ts` and `database.types.ts` to match the new schema.
 5. Apply the migration with the Supabase MCP `apply_migration` tool.
 6. Run `get_advisors` and resolve anything it flags before moving on.

@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           <p>
             When you create an account, we collect your email address and password (handled securely by our
             authentication provider, Supabase — we never see or store your password in plain text). When you
-            use the Service, we store the bakery, ingredient, and recipe data you enter, including costs and
+            use the Service, we store the kitchen, ingredient, and recipe data you enter, including costs and
             pricing you choose to record.
           </p>
         </section>

@@ -30,7 +30,7 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
       <ScrollView contentContainerClassName="flex-1 items-center justify-center px-6">
         <View className="mb-8 items-center">
           <Text className="text-2xl font-semibold text-foreground">Kitchen</Text>
-          <Text className="mt-1 text-sm text-muted">Recipe costing & margins for bakeries</Text>
+          <Text className="mt-1 text-sm text-muted">Recipe costing & margins for restaurant, hotel, and chef kitchens</Text>
         </View>
         <Card className="w-full max-w-sm">
           <Field label="Email">
