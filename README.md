@@ -27,7 +27,7 @@ supabase/migrations/  SQL schema + row-level security policies
 
 1. In your Supabase project, open the **SQL Editor**.
 2. Paste and run the contents of each file in [`supabase/migrations/`](supabase/migrations)
-   **in order** (`0001_init.sql`, then `0002`, `0003`, `0004`). Together they create the
+   **in order** (`0001` through `0005`). Together they create the
    `kitchens`, `ingredients`, `recipes`, and `recipe_ingredients` tables with row-level
    security, so each signed-up kitchen only ever sees its own data. (`0001` alone
    creates a table still named `bakeries` — the later migrations rename it — so don't
@@ -101,13 +101,27 @@ and vice versa.
   packaging cost for a new batch size — useful for scaling a recipe up for a bulk
   order.
 
-## Deploying later
+## Architecture and security
 
-This is set up for local development only. When you're ready to sell it as a hosted
-product:
-- **Web**: deploy `apps/web` to Vercel (or any Next.js host) with the same two env vars.
-- **Mobile**: build with [EAS Build](https://docs.expo.dev/build/introduction/) and
-  submit to the App Store / Play Store.
-- **Backend**: your Supabase project is already production-ready — no migration needed,
-  just point production env vars at it (or create a separate prod project and re-run
-  the migration there).
+- **Frontend**: `apps/web` (Next.js) + `apps/mobile` (Expo)
+- **Backend**: Supabase Postgres + Auth + RLS (`supabase/migrations/`) — no separate API server to run
+- **Domain logic**: `packages/shared` (costing engine + data access)
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md).
+
+## Deploying (hosted or self-host)
+
+**Backend**
+
+1. Create a **production** Supabase project (separate from dev).
+2. Run all migrations in `supabase/migrations/` in order.
+3. Enable Supabase Auth email settings and redirect URLs for your web domain.
+
+**Web**
+
+- **Vercel / managed**: deploy `apps/web` with `NEXT_PUBLIC_SUPABASE_*` and `NEXT_PUBLIC_GITHUB_REPO`.
+- **Docker (scale-out)**: `docker compose up --build` after setting env vars (see `docker-compose.yml`). Health: `GET /api/health`.
+
+**Mobile**
+
+- [EAS Build](https://docs.expo.dev/build/introduction/) with `EXPO_PUBLIC_SUPABASE_*` and `EXPO_PUBLIC_WEB_APP_URL` pointing at your deployed web app.

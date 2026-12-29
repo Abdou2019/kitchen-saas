@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 
-const GITHUB_REPO = process.env.NEXT_PUBLIC_GITHUB_REPO ?? "https://github.com/abdou/kitchen-saas";
+const GITHUB_REPO =
+  process.env.NEXT_PUBLIC_GITHUB_REPO ?? "https://github.com/Abdou2019/kitchen-saas";
 
 export default async function MarketingPage() {
   const { user, kitchen } = await getCurrentSession();

@@ -174,12 +174,42 @@ export async function deleteRecipe(supabase: DB, id: string): Promise<void> {
   if (error) throw error;
 }
 
+export class TenantScopeError extends Error {}
+
 /** Replaces all ingredient lines for a recipe with a new set. */
 export async function replaceRecipeLines(
   supabase: DB,
   recipeId: string,
   lines: Array<Omit<RecipeIngredientLine, "id" | "recipeId">>,
 ): Promise<RecipeIngredientLine[]> {
+  const { data: recipeRow, error: recipeError } = await supabase
+    .from("recipes")
+    .select("kitchen_id")
+    .eq("id", recipeId)
+    .single();
+  if (recipeError) throw recipeError;
+
+  const kitchenId = recipeRow.kitchen_id;
+
+  if (lines.length > 0) {
+    const ingredientIds = [...new Set(lines.map((l) => l.ingredientId))];
+    const { data: ingredientRows, error: ingError } = await supabase
+      .from("ingredients")
+      .select("id, kitchen_id")
+      .in("id", ingredientIds);
+    if (ingError) throw ingError;
+
+    if (!ingredientRows || ingredientRows.length !== ingredientIds.length) {
+      throw new TenantScopeError("One or more ingredients are not in your kitchen.");
+    }
+
+    for (const row of ingredientRows) {
+      if (row.kitchen_id !== kitchenId) {
+        throw new TenantScopeError("Ingredients must belong to the same kitchen as the recipe.");
+      }
+    }
+  }
+
   const { error: deleteError } = await supabase
     .from("recipe_ingredients")
     .delete()
