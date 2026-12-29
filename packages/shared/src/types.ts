@@ -55,6 +55,11 @@ export interface RecipeIngredientLine {
 }
 
 export interface RecipeCostBreakdown {
+  /** Ingredient cost assuming 0% waste on every line. */
+  ingredientsUsableCost: number;
+  /** Extra ingredient cost from trim / spoilage / waste % on packages. */
+  wasteCost: number;
+  /** Usable + waste — same total as before waste was split out. */
   ingredientsCost: number;
   laborCost: number;
   packagingCost: number;
@@ -62,4 +67,6 @@ export interface RecipeCostBreakdown {
   totalCost: number;
   costPerPortion: number;
   suggestedPrice: number;
+  /** True when wasteCost is more than 10% of ingredientsCost (Etsy calculator rule). */
+  wasteHigh: boolean;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
 
 const links = [
-  { href: "/", label: "Dashboard" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/recipes", label: "Recipes" },
   { href: "/ingredients", label: "Ingredients" },
   { href: "/settings", label: "Settings" },

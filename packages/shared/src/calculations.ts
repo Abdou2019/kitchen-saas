@@ -57,6 +57,47 @@ export function ingredientCostPerBaseUnit(ingredient: Ingredient): number {
   return ingredient.packageCost / baseQuantity / usableFraction;
 }
 
+/** Cost per base unit with waste % set to zero (for waste visibility). */
+export function ingredientCostPerBaseUnitAtZeroWaste(ingredient: Ingredient): number {
+  if (ingredient.packageSize <= 0) {
+    throw new InvalidInputError("packageSize must be greater than 0");
+  }
+  if (ingredient.packageCost < 0) {
+    throw new InvalidInputError("packageCost cannot be negative");
+  }
+  const baseQuantity = toBaseUnit(ingredient.packageSize, ingredient.purchaseUnit);
+  return ingredient.packageCost / baseQuantity;
+}
+
+export function recipeLineCostAtZeroWaste(line: RecipeIngredientLine, ingredient: Ingredient): number {
+  if (unitCategory(line.unit) !== unitCategory(ingredient.purchaseUnit)) {
+    throw new IncompatibleUnitError(
+      `Line unit "${line.unit}" is not compatible with ingredient "${ingredient.name}" purchased in "${ingredient.purchaseUnit}"`,
+    );
+  }
+  const quantityInBase = toBaseUnit(line.quantity, line.unit);
+  return quantityInBase * ingredientCostPerBaseUnitAtZeroWaste(ingredient);
+}
+
+export function recipeIngredientsUsableCost(
+  lines: RecipeIngredientLine[],
+  ingredientsById: Record<string, Ingredient>,
+): number {
+  return lines.reduce((sum, line) => {
+    const ingredient = ingredientsById[line.ingredientId];
+    if (!ingredient) {
+      throw new InvalidInputError(`No ingredient found for line ${line.id}`);
+    }
+    return sum + recipeLineCostAtZeroWaste(line, ingredient);
+  }, 0);
+}
+
+export function recipeWasteCost(lines: RecipeIngredientLine[], ingredientsById: Record<string, Ingredient>): number {
+  const withWaste = recipeIngredientsCost(lines, ingredientsById);
+  const usable = recipeIngredientsUsableCost(lines, ingredientsById);
+  return withWaste - usable;
+}
+
 export function recipeLineCost(line: RecipeIngredientLine, ingredient: Ingredient): number {
   if (unitCategory(line.unit) !== unitCategory(ingredient.purchaseUnit)) {
     throw new IncompatibleUnitError(
@@ -114,7 +155,9 @@ export function recipeCostBreakdown(
     throw new InvalidInputError("overheadPercent cannot be negative");
   }
 
-  const ingredientsCost = recipeIngredientsCost(lines, ingredientsById);
+  const ingredientsUsableCost = recipeIngredientsUsableCost(lines, ingredientsById);
+  const wasteCost = recipeWasteCost(lines, ingredientsById);
+  const ingredientsCost = ingredientsUsableCost + wasteCost;
   const labor = laborCost(recipe);
   const packaging = recipe.packagingCost;
   const subtotal = ingredientsCost + labor + packaging;
@@ -122,8 +165,11 @@ export function recipeCostBreakdown(
   const totalCost = subtotal + overheadCost;
   const costPerPortion = totalCost / recipe.yieldQuantity;
   const suggestedPrice = suggestedPriceForMargin(costPerPortion, recipe.targetMarginPercent);
+  const wasteHigh = ingredientsCost > 0 && wasteCost / ingredientsCost > 0.1;
 
   return {
+    ingredientsUsableCost,
+    wasteCost,
     ingredientsCost,
     laborCost: labor,
     packagingCost: packaging,
@@ -131,6 +177,7 @@ export function recipeCostBreakdown(
     totalCost,
     costPerPortion,
     suggestedPrice,
+    wasteHigh,
   };
 }
 

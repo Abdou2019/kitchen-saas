@@ -382,7 +382,17 @@ export function RecipeEditorScreen({
             <Text className="mt-2 text-sm text-muted">{breakdownError}</Text>
           ) : breakdown ? (
             <View className="mt-3 gap-2">
-              <Row label="Ingredients" value={formatMoney(breakdown.ingredientsCost, kitchen.currency)} />
+              <Row
+                label="Ingredients (usable)"
+                value={formatMoney(breakdown.ingredientsUsableCost, kitchen.currency)}
+              />
+              {breakdown.wasteCost > 0 ? (
+                <Row
+                  label={breakdown.wasteHigh ? "Waste · high" : "Waste / trim / spoilage"}
+                  value={formatMoney(breakdown.wasteCost, kitchen.currency)}
+                />
+              ) : null}
+              <Row label="Ingredients total" value={formatMoney(breakdown.ingredientsCost, kitchen.currency)} bold />
               <Row label="Labor" value={formatMoney(breakdown.laborCost, kitchen.currency)} />
               <Row label="Packaging" value={formatMoney(breakdown.packagingCost, kitchen.currency)} />
               <Row label="Overhead" value={formatMoney(breakdown.overheadCost, kitchen.currency)} />

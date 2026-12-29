@@ -176,8 +176,11 @@ describe("recipeCostBreakdown", () => {
 
   it("produces a full breakdown with overhead applied on top", () => {
     const breakdown = recipeCostBreakdown(recipe, lines, byId);
-    // ingredients: 1.00 + 3.125 + 0.5 = 4.625
+    // usable: 1.00 + 2.50 + 0.5 = 4.00; waste from butter: 0.625
+    expect(breakdown.ingredientsUsableCost).toBeCloseTo(4, 6);
+    expect(breakdown.wasteCost).toBeCloseTo(0.625, 6);
     expect(breakdown.ingredientsCost).toBeCloseTo(4.625, 6);
+    expect(breakdown.wasteHigh).toBe(true);
     expect(breakdown.laborCost).toBeCloseTo(10, 6);
     expect(breakdown.packagingCost).toBe(2);
     const subtotal = 4.625 + 10 + 2;
