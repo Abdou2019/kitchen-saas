@@ -14,6 +14,7 @@ import {
   saveRecipe,
 } from "@kitchen/shared";
 import { createClient } from "@/lib/supabase/client";
+import { formatSupabaseError } from "@/lib/supabase/errors";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -172,6 +173,16 @@ export function RecipeEditor({
     setLoading(true);
     setError(null);
 
+    const linePayload = lines
+      .filter((l) => l.ingredientId && Number(l.quantity) > 0)
+      .map((l) => ({ ingredientId: l.ingredientId, quantity: Number(l.quantity), unit: l.unit }));
+
+    if (linePayload.length === 0) {
+      setError("Add at least one ingredient line (select an ingredient and a quantity greater than 0).");
+      setLoading(false);
+      return;
+    }
+
     const supabase = createClient();
     try {
       const saved = await saveRecipe(supabase, {
@@ -190,18 +201,13 @@ export function RecipeEditor({
         notes: notes || undefined,
       });
 
-      await replaceRecipeLines(
-        supabase,
-        saved.id,
-        lines
-          .filter((l) => l.ingredientId && Number(l.quantity) > 0)
-          .map((l) => ({ ingredientId: l.ingredientId, quantity: Number(l.quantity), unit: l.unit })),
-      );
+      await replaceRecipeLines(supabase, saved.id, linePayload);
 
       router.push("/recipes");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      console.error("Recipe save failed:", err);
+      setError(formatSupabaseError(err));
       setLoading(false);
     }
   }
@@ -216,7 +222,8 @@ export function RecipeEditor({
       router.push("/recipes");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      console.error("Recipe delete failed:", err);
+      setError(formatSupabaseError(err));
       setLoading(false);
     }
   }

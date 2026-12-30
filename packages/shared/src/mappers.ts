@@ -48,7 +48,7 @@ export function ingredientToRow(
   ingredient: Omit<Ingredient, "id"> & { id?: string },
 ): Database["public"]["Tables"]["ingredients"]["Insert"] {
   return {
-    id: ingredient.id,
+    ...(ingredient.id ? { id: ingredient.id } : {}),
     kitchen_id: ingredient.kitchenId,
     name: ingredient.name,
     purchase_unit: ingredient.purchaseUnit,
@@ -82,7 +82,7 @@ export function recipeToRow(
   recipe: Omit<Recipe, "id"> & { id?: string },
 ): Database["public"]["Tables"]["recipes"]["Insert"] {
   return {
-    id: recipe.id,
+    ...(recipe.id ? { id: recipe.id } : {}),
     kitchen_id: recipe.kitchenId,
     name: recipe.name,
     category: recipe.category ?? null,
@@ -112,7 +112,7 @@ export function recipeIngredientLineToRow(
   line: Omit<RecipeIngredientLine, "id"> & { id?: string },
 ): Database["public"]["Tables"]["recipe_ingredients"]["Insert"] {
   return {
-    id: line.id,
+    ...(line.id ? { id: line.id } : {}),
     recipe_id: line.recipeId,
     ingredient_id: line.ingredientId,
     quantity: line.quantity,

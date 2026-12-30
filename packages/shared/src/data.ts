@@ -159,12 +159,12 @@ export async function saveRecipe(
   supabase: DB,
   recipe: Omit<Recipe, "id"> & { id?: string },
 ): Promise<Recipe> {
-  const { data, error } = await supabase
-    .from("recipes")
-    .upsert(recipeToRow(recipe))
-    .select("*")
-    .single();
+  const row = recipeToRow(recipe);
+  const query = recipe.id
+    ? supabase.from("recipes").update(row).eq("id", recipe.id)
+    : supabase.from("recipes").insert(row);
 
+  const { data, error } = await query.select("*").single();
   if (error) throw error;
   return recipeFromRow(data);
 }
