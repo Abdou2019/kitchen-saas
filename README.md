@@ -23,11 +23,20 @@ supabase/migrations/  SQL schema + row-level security policies
    - **anon public** key (NOT the `service_role` secret key — never use that one in
      these apps)
 
+4. **So sign-up works locally:** in the dashboard go to **Authentication → URL
+   configuration** — set **Site URL** to `http://localhost:3000` and add redirect URL
+   `http://localhost:3000/auth/callback`. Then **Authentication → Providers → Email** —
+   **disable “Confirm email”** for development (otherwise Supabase sends a confirmation
+   mail that often never arrives without custom SMTP). Full steps:
+   [`workflows/local-supabase-auth.md`](workflows/local-supabase-auth.md).
+
 ## 2. Run the database migrations
 
 1. In your Supabase project, open the **SQL Editor**.
 2. Paste and run the contents of each file in [`supabase/migrations/`](supabase/migrations)
-   **in order** (`0001` through `0005`). Together they create the
+   **in order** (`0001` through `0005`) **only on a fresh project**. If this database
+   already has `kitchens` / your ingredient data, **do not re-run** — see
+   [`docs/supabase-migration-history.md`](docs/supabase-migration-history.md). Together they create the
    `kitchens`, `ingredients`, `recipes`, and `recipe_ingredients` tables with row-level
    security, so each signed-up kitchen only ever sees its own data. (`0001` alone
    creates a table still named `bakeries` — the later migrations rename it — so don't

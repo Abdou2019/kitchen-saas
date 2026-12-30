@@ -36,25 +36,66 @@ export default function SignupPage() {
     }
 
     if (data.session) {
-      // Email confirmation is disabled on this project; session starts immediately.
       router.push("/onboarding");
       router.refresh();
       return;
     }
 
+    // Confirm email off but no session — usually an account that already exists from an earlier signup.
+    const identities = data.user?.identities ?? [];
+    if (data.user && identities.length === 0) {
+      setError(
+        "This email is already registered. Sign in below, or delete the user in Supabase → Authentication → Users, then sign up again.",
+      );
+      setLoading(false);
+      return;
+    }
+
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (signInData.session) {
+      router.push("/onboarding");
+      router.refresh();
+      return;
+    }
+
+    if (signInError) {
+      setError(signInError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Confirm email still enabled on the Supabase project (or wrong project in .env.local).
     setConfirmationSent(true);
     setLoading(false);
   }
 
   if (confirmationSent) {
     return (
-      <Card>
+      <Card className="space-y-3">
         <p className="text-sm text-foreground">
-          Check <span className="font-medium">{email}</span> for a confirmation link, then come back and log in.
+          Supabase did not start a session for <span className="font-medium">{email}</span>. That usually means{" "}
+          <strong className="font-medium">Confirm email</strong> is still on for this project, or{" "}
+          <code className="rounded bg-border/50 px-1">.env.local</code> points at a different Supabase project than
+          the one you edited in the dashboard.
         </p>
-        <Link href="/login" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">
-          Back to login
-        </Link>
+        <p className="text-sm text-muted">
+          Fix: Authentication → Providers → Email → confirm email <strong>off</strong>, delete this user under
+          Authentication → Users, then sign up again. Or{" "}
+          <Link href="/login" className="font-medium text-primary hover:underline">
+            sign in
+          </Link>{" "}
+          if the account already exists.
+        </p>
+        <button
+          type="button"
+          className="text-sm font-medium text-primary hover:underline"
+          onClick={() => setConfirmationSent(false)}
+        >
+          Try sign-up again
+        </button>
       </Card>
     );
   }

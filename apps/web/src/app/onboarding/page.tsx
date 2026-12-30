@@ -11,7 +11,7 @@ export default async function OnboardingPage() {
   if (!user) redirect("/login");
 
   const kitchen = await getKitchen(supabase);
-  if (kitchen) redirect("/");
+  if (kitchen) redirect("/dashboard");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

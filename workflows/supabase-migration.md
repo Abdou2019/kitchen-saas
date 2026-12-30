@@ -12,7 +12,7 @@ constraint, new/changed RLS policy).
    - row-level security enabled,
    - policies scoping all reads/writes to the caller's own kitchen.
 4. Update `packages/shared/src/types.ts` and `database.types.ts` to match the new schema.
-5. Apply the migration with the Supabase MCP `apply_migration` tool.
+5. Apply the migration with the Supabase MCP `apply_migration` tool (or SQL Editor once on a new file only — never re-run `0001`–`0005` on the live Kitchen DB; see `docs/supabase-migration-history.md`).
 6. Run `get_advisors` and resolve anything it flags before moving on.
 7. Run `npm run test -w packages/shared` — fix any type or test breakage the schema
    change caused.

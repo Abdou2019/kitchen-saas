@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { Ingredient, Unit } from "@kitchen/shared";
 import { ingredientCostPerBaseUnit, unitCategory, deleteIngredient, saveIngredient } from "@kitchen/shared";
 import { createClient } from "@/lib/supabase/client";
+import { formatSupabaseError } from "@/lib/supabase/errors";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -75,7 +76,7 @@ export function IngredientForm({
       router.push("/ingredients");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(formatSupabaseError(err));
       setLoading(false);
     }
   }
@@ -90,7 +91,7 @@ export function IngredientForm({
       router.push("/ingredients");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete — it may still be used in a recipe.");
+      setError(formatSupabaseError(err));
       setLoading(false);
     }
   }
